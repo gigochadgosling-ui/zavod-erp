@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Завод ERP — Система Управления</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f0f2f7;--surface:#fff;--surface2:#f7f8fc;--border:#e2e5f0;--border2:#d0d4e8;
+  --accent:#2563eb;--accent-l:#eff4ff;--accent-h:#1d4ed8;
+  --green:#16a34a;--green-bg:#f0fdf4;--red:#dc2626;--red-bg:#fef2f2;
+  --orange:#ea580c;--orange-bg:#fff7ed;--yellow:#ca8a04;--yellow-bg:#fefce8;--purple:#7c3aed;--purple-bg:#f5f3ff;
+  --text:#0f1729;--text2:#374151;--muted:#6b7280;--muted2:#9ca3af;
+  --sw:240px;--th:60px;--r:10px;--rs:6px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --sh2:0 4px 16px rgba(0,0,0,.1);--sh3:0 20px 60px rgba(0,0,0,.15);
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+
+/* DARK MODE */
+body.dark{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#20242f;--border:#2a2f3d;--border2:#353a4d;
+  --text:#e8eaf0;--text2:#c0c4d0;--muted:#7a7f90;--muted2:#50556a;
+  --accent-l:#1a2340;--green-bg:#0a1f0e;--red-bg:#1f0a0a;--orange-bg:#1f150a;
+  --yellow-bg:#1a180a;--purple-bg:#150a1f;
+  --sh:0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
+  --sh2:0 4px 16px rgba(0,0,0,.5);--sh3:0 20px 60px rgba(0,0,0,.6);
+}
+body.dark .login-card{background:#1a1d27;border:1px solid #2a2f3d;}
+body.dark .lg-input{background:#20242f;border-color:#2a2f3d;color:#e8eaf0;}
+body.dark .lg-input:focus{background:#252931;}
+body.dark .role-tabs{background:#20242f;}
+body.dark .role-tab.active{background:#2a2f3d;}
+body.dark .card{background:var(--surface);border-color:var(--border);}
+body.dark .fi,.dark .fsl,.dark .fsl option{background:var(--surface2);color:var(--text);border-color:var(--border);}
+body.dark .fi:focus,.dark .fsl:focus{background:var(--surface);}
+body.dark .wcard{background:var(--surface);}
+body.dark .scan-in{background:var(--surface2);color:var(--text);border-color:var(--border);}
+body.dark .modal{background:var(--surface);}
+body.dark table thead tr{background:var(--surface2);}
+body.dark tr:hover{background:var(--surface2)!important;}
+body.dark .sbar{background:var(--surface);border-color:var(--border);}
+body.dark .si2{background:var(--surface2);color:var(--text);border-color:var(--border);}
+body.dark #pl-summary{background:var(--surface2);}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5;}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#1d4ed8 40%,#3b82f6);position:relative;overflow:hidden;}
+#login-screen::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+.login-card{position:relative;z-index:2;background:white;border-radius:20px;padding:48px 52px;width:440px;max-width:95vw;box-shadow:0 40px 80px rgba(0,0,0,.3);animation:loginIn .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes loginIn{from{transform:translateY(30px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;}
+.login-icon{width:44px;height:44px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.brand-name{font-size:19px;font-weight:800;color:var(--text);}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;}
+.login-title{font-size:24px;font-weight:800;margin-bottom:4px;}
+.login-desc{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.role-tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:var(--rs);margin-bottom:22px;}
+.role-tab{flex:1;padding:8px 4px;background:transparent;border:none;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;border-radius:4px;transition:all .2s;text-align:center;}
+.role-tab.active{background:white;color:var(--accent);box-shadow:var(--sh);}
+.lg-g{margin-bottom:16px;}
+.lg-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;display:block;}
+.lg-input{width:100%;background:var(--bg);border:1.5px solid var(--border);color:var(--text);padding:11px 14px;font-family:var(--font);font-size:14px;border-radius:var(--rs);outline:none;transition:all .2s;}
+.lg-input:focus{border-color:var(--accent);background:white;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.login-btn{width:100%;background:var(--accent);color:white;border:none;padding:14px;font-family:var(--font);font-size:14px;font-weight:700;border-radius:var(--rs);cursor:pointer;transition:all .2s;margin-top:4px;}
+.login-btn:hover{background:var(--accent-h);transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,.3);}
+
+/* APP SHELL */
+#app{display:none;min-height:100vh;}
+.topbar{height:var(--th);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;position:sticky;top:0;z-index:100;box-shadow:var(--sh);}
+.topbar-brand{width:var(--sw);display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--border);height:100%;flex-shrink:0;}
+.tb-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:white;}
+.tb-name{font-size:15px;font-weight:800;}
+.tb-ver{font-size:10px;color:var(--muted);font-family:var(--mono);}
+.topbar-mid{flex:1;display:flex;align-items:center;padding:0 20px;gap:12px;}
+.tb-user{font-size:13px;color:var(--muted);}
+.tb-user strong{color:var(--text);font-weight:600;}
+.spacer{flex:1;}
+.tb-clock{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--bg);padding:5px 12px;border-radius:var(--rs);border:1px solid var(--border);}
+.role-chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;}
+.role-chip.admin{background:#dbeafe;color:#1d4ed8;}
+.role-chip.manager{background:#d1fae5;color:#065f46;}
+.role-chip.worker{background:#fce7f3;color:#be185d;}
+.tb-btn{background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:6px 14px;font-family:var(--font);font-size:12px;font-weight:600;border-radius:var(--rs);cursor:pointer;transition:all .2s;margin-left:6px;}
+.tb-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+
+/* LAYOUT */
+.layout{display:flex;min-height:calc(100vh - var(--th));}
+.sidebar{width:var(--sw);background:var(--surface);border-right:1px solid var(--border);padding:12px 0 24px;flex-shrink:0;position:sticky;top:var(--th);height:calc(100vh - var(--th));overflow-y:auto;}
+.sb-sec{margin-bottom:4px;}
+.sb-label{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted2);text-transform:uppercase;padding:10px 18px 5px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 18px;margin:1px 8px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border-radius:var(--rs);}
+.nav-item:hover{color:var(--text);background:var(--bg);}
+.nav-item.active{color:var(--accent);background:var(--accent-l);font-weight:600;}
+.nav-ic{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--bg);flex-shrink:0;}
+.nav-item.active .nav-ic{background:var(--accent-l);}
+.content{flex:1;padding:24px;overflow-y:auto;min-width:0;}
+.fade-in{animation:fi .2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap;}
+.pt{font-size:22px;font-weight:800;line-height:1.2;}
+.ps{font-size:13px;color:var(--muted);margin-top:3px;}
+.pa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:22px;}
+.sc{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:20px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s;}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh2);}
+.si{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px;}
+.si.bl{background:#dbeafe;color:var(--accent);}.si.gr{background:#dcfce7;color:var(--green);}.si.or{background:#ffedd5;color:var(--orange);}.si.pu{background:#ede9fe;color:var(--purple);}.si.re{background:var(--red-bg);color:var(--red);}.si.ye{background:var(--yellow-bg);color:var(--yellow);}
+.sl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;}
+.sv{font-size:28px;font-weight:800;line-height:1;}
+.su{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px;}
+.str{font-size:12px;margin-top:7px;}.str.up{color:var(--green);}.str.dn{color:var(--red);}.str.ne{color:var(--muted);}
+
+/* CARD */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden;margin-bottom:18px;}
+.ch{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.ct{font-size:14px;font-weight:700;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--surface2);}
+th{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{font-size:13px;color:var(--text2);padding:12px 16px;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tbody tr{transition:background .1s;}
+tbody tr:hover td{background:var(--surface2);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.badge-green{background:var(--green-bg);color:var(--green);}.badge-green::before{background:var(--green);}
+.badge-red{background:var(--red-bg);color:var(--red);}.badge-red::before{background:var(--red);}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow);}.badge-yellow::before{background:var(--yellow);}
+.badge-blue{background:var(--accent-l);color:var(--accent);}.badge-blue::before{background:var(--accent);}
+.badge-orange{background:var(--orange-bg);color:var(--orange);}.badge-orange::before{background:var(--orange);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-family:var(--font);font-size:13px;font-weight:600;border-radius:var(--rs);cursor:pointer;transition:all .15s;border:1.5px solid transparent;white-space:nowrap;}
+.btn-p{background:var(--accent);color:white;border-color:var(--accent);}
+.btn-p:hover{background:var(--accent-h);box-shadow:0 4px 12px rgba(37,99,235,.3);transform:translateY(-1px);}
+.btn-s{background:var(--surface);color:var(--text2);border-color:var(--border);}
+.btn-s:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-l);}
+.btn-ok{background:var(--green);color:white;border-color:var(--green);}
+.btn-ok:hover{background:#15803d;}
+.btn-del{background:var(--surface);color:var(--red);border-color:var(--border);}
+.btn-del:hover{background:var(--red-bg);border-color:var(--red);}
+.btn-sm{padding:5px 11px;font-size:12px;}
+
+/* SEARCH */
+.sbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.sw{position:relative;flex:1;min-width:200px;}
+.sw svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted2);pointer-events:none;}
+.si2{width:100%;background:var(--surface);border:1.5px solid var(--border);color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font);font-size:13px;border-radius:var(--rs);outline:none;transition:all .2s;}
+.si2:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.fsel{background:var(--surface);border:1.5px solid var(--border);color:var(--text2);padding:8px 12px;font-family:var(--font);font-size:13px;border-radius:var(--rs);outline:none;cursor:pointer;transition:border-color .2s;}
+.fsel:focus{border-color:var(--accent);}
+.rc{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:500;}
+
+/* FORMS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.fg1{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:12px;font-weight:600;color:var(--text2);}
+.fi,.fsl{background:var(--bg);border:1.5px solid var(--border);color:var(--text);padding:10px 12px;font-family:var(--font);font-size:13px;border-radius:var(--rs);outline:none;transition:all .2s;width:100%;}
+.fi:focus,.fsl:focus{border-color:var(--accent);background:white;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.fsl{cursor:pointer;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(15,23,41,.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.mo.open{display:flex;}
+.modal{background:var(--surface);border-radius:14px;padding:28px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--sh3);animation:mi .2s cubic-bezier(.34,1.56,.64,1);}
+@keyframes mi{from{transform:scale(.93);opacity:0}to{transform:none;opacity:1}}
+.mtitle{font-size:17px;font-weight:800;margin-bottom:18px;}
+.mfoot{display:flex;gap:8px;margin-top:20px;justify-content:flex-end;}
+
+/* CHARTS */
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.cc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--sh);}
+.ctit{font-size:13px;font-weight:700;margin-bottom:14px;}
+.bc{display:flex;align-items:flex-end;gap:5px;height:100px;}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;}
+.bar{width:100%;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:4px 4px 0 0;min-height:4px;}
+.bv{font-size:9px;font-weight:700;color:var(--accent);font-family:var(--mono);}
+.bl2{font-size:9px;color:var(--muted);}
+
+/* WORKER */
+.wcard{background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:22px;margin-bottom:18px;box-shadow:0 0 0 4px rgba(37,99,235,.06);}
+.scan-in{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:14px 18px;font-family:var(--mono);font-size:20px;font-weight:500;color:var(--accent);width:100%;outline:none;transition:all .2s;text-align:center;letter-spacing:3px;}
+.scan-in:focus{border-color:var(--accent);background:white;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.wbox{background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:var(--r);padding:18px;text-align:center;margin-top:14px;color:white;}
+.wv{font-size:40px;font-weight:800;font-family:var(--mono);}
+.wu{font-size:15px;color:rgba(255,255,255,.7);margin-left:4px;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* NOTIF */
+.notif{position:fixed;bottom:24px;right:24px;z-index:300;background:var(--surface);border-radius:var(--rs);padding:13px 16px;font-size:13px;font-weight:500;color:var(--text);max-width:320px;box-shadow:var(--sh3);display:flex;align-items:center;gap:10px;animation:ni .3s cubic-bezier(.34,1.56,.64,1);border:1px solid var(--border);}
+.notif-icon{width:22px;height:22px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+.notif.error .notif-icon{background:var(--red);}
+@keyframes ni{from{transform:translateY(10px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+
+/* INVOICE PREVIEW */
+.inv-prev{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:22px;margin-top:14px;display:none;}
+.inv-prev.show{display:block;animation:fi .2s ease;}
+
+/* ID TAG */
+.id-tag{font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-l);padding:2px 8px;border-radius:4px;}
+
+/* PRINT */
+@media print{
+  body{background:#fff!important;}
+  #login-screen,.topbar,.sidebar,.pa,.sbar,.mo,#notif,.no-print{display:none!important;}
+  .layout{display:block!important;}
+  .content{padding:0!important;}
+  .card{box-shadow:none!important;border:1px solid #ddd!important;}
+  th{background:#f5f5f5!important;color:#333!important;}
+  td,th{color:#000!important;border-color:#eee!important;}
+  .badge{border:1px solid #ccc!important;color:#333!important;background:#f5f5f5!important;}
+  .print-header{display:block!important;}
+  @page{margin:18mm;}
+}
+.print-header{display:none;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .sg{grid-template-columns:1fr 1fr;}
+  .crow{grid-template-columns:1fr;}
+  .fg{grid-template-columns:1fr;}
+  .topbar-brand{width:auto;}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-icon">⚙</div>
+      <div><div class="brand-name">Завод ERP</div><div class="brand-sub">Ishlab Chiqarish Tizimi</div></div>
+    </div>
+    <div class="login-title">Xush kelibsiz 👋</div>
+    <div class="login-desc">Tizimga kirish uchun rolni tanlang</div>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="selectRole('admin')">⚙ Admin</div>
+      <div class="role-tab" onclick="selectRole('manager')">📊 Manager</div>
+      <div class="role-tab" onclick="selectRole('worker')">👷 Ishchi</div>
+    </div>
+    <div class="lg-g"><label class="lg-label">Login</label><input class="lg-input" id="login-input" type="text" placeholder="Loginni kiriting..." value="admin"></div>
+    <div class="lg-g"><label class="lg-label">Parol</label><input class="lg-input" id="pass-input" type="password" placeholder="••••••••" value="1234"></div>
+    <button class="login-btn" onclick="doLogin()">Kirish →</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="tb-icon">⚙</div>
+      <div><div class="tb-name">Завод ERP</div><div class="tb-ver">v2.0</div></div>
+    </div>
+    <div class="topbar-mid">
+      <div class="tb-user" id="tg-user">Salom, <strong>Admin</strong></div>
+      <span class="role-chip admin" id="role-badge">ADMIN</span>
+      <div class="spacer"></div>
+      <div class="tb-clock" id="clock">00:00:00</div>
+      <button class="tb-btn" id="dm-btn" onclick="toggleDark()" title="Dark mode">🌙</button>
+      <button class="tb-btn" onclick="navigate('settings')">⚙ Sozlamalar</button>
+      <button class="tb-btn" onclick="doLogout()">Chiqish ×</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content fade-in" id="content"></div>
+  </div>
+</div>
+
+<div class="mo" id="mo" onclick="closeModal(event)">
+  <div class="modal" id="mb"></div>
+</div>
+<div class="notif" id="notif" style="display:none">
+  <div class="notif-icon" id="notif-icon">✓</div>
+  <span id="notif-msg"></span>
+</div>
+
+<script>
+
+// ═══════════════════════════════════════════════════════
+// SUPABASE CONFIG — Real-time cloud database
+// ═══════════════════════════════════════════════════════
+const SB_URL = 'https://oomicfvfryfuwawqlqek.supabase.co';
+const SB_KEY = 'sb_publishable_lcV2GFRxumRVj4T48oU6oQ_JUkdo6Oj';
+
+async function sbFetch(path, opts={}){
+  const res = await fetch(SB_URL + '/rest/v1/' + path, {
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': opts.prefer || 'return=representation'
+    },
+    ...opts
+  });
+  if(!res.ok){ const err=await res.text(); console.error('SB error:',err); return null; }
+  const ct = res.headers.get('content-type')||'';
+  return ct.includes('json') ? res.json() : null;
+}
+
+// SELECT
+async function sbGet(table, query=''){
+  return sbFetch(table + '?order=id' + (query?'&'+query:''), {method:'GET', prefer:''});
+}
+// INSERT
+async function sbInsert(table, data){
+  return sbFetch(table, {method:'POST', body:JSON.stringify(data), prefer:'return=representation'});
+}
+// UPDATE
+async function sbUpdate(table, id, data){
+  return sbFetch(table + '?id=eq.' + id, {method:'PATCH', body:JSON.stringify(data), prefer:'return=representation'});
+}
+// DELETE
+async function sbDelete(table, id){
+  return sbFetch(table + '?id=eq.' + id, {method:'DELETE', prefer:''});
+}
+// UPSERT
+async function sbUpsert(table, data){
+  return sbFetch(table, {method:'POST', body:JSON.stringify(data), prefer:'resolution=merge-duplicates,return=representation'});
+}
+
+// ── Loading overlay ──────────────────────────────────────────────
+function showLoading(msg='Yuklanmoqda...'){
+  let el=document.getElementById('sb-loading');
+  if(!el){ el=document.createElement('div'); el.id='sb-loading';
+    el.style.cssText='position:fixed;inset:0;background:rgba(15,23,41,.55);backdrop-filter:blur(4px);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
+    el.innerHTML=`<div style="width:44px;height:44px;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;"></div><div style="color:white;font-weight:700;font-size:15px;">${msg}</div>`;
+    document.body.appendChild(el);
+  }
+  el.style.display='flex';
+}
+function hideLoading(){ const el=document.getElementById('sb-loading'); if(el)el.style.display='none'; }
+
+// ── Map DB from Supabase rows ──────────────────────────────────────────────
+function mapWorkers(rows){
+  return (rows||[]).map(r=>({id:r.id,name:r.name,position:r.position,salary:r.salary,status:r.status}));
+}
+function mapProducts(rows){
+  return (rows||[]).map(r=>({id:r.id,name:r.name,kod:r.kod,unit:'kg',price:r.price,pricePerKg:r.price_per_kg,ishbay:r.ishbay,qopKg:r.qop_kg,stockKg:r.stock_kg,barcode:r.barcode}));
+}
+function mapProduction(rows){
+  return (rows||[]).map(r=>({id:r.id,worker:r.worker_id,product:r.product_id,qty:r.qty||1,weight:r.weight||0,date:r.date,shift:r.shift||'1'}));
+}
+function mapSales(rows){
+  return (rows||[]).map(r=>({id:r.id,client:r.client,product:r.product_id,qty:r.qty,total:r.total,status:r.status,date:r.date}));
+}
+function mapWarehouse(rows){
+  return (rows||[]).map(r=>({id:r.id,product:r.product_id,qty:r.qty,weight:r.weight,supplier:r.supplier,date:r.date}));
+}
+function mapExpenses(rows){
+  return (rows||[]).map(r=>({id:r.id,category:r.category,desc:r.description,amount:r.amount,date:r.date}));
+}
+function mapAttendance(rows){
+  return (rows||[]).map(r=>({id:r.id,worker:r.worker_id,date:r.date,status:r.status,note:r.note||''}));
+}
+function mapFines(rows){
+  return (rows||[]).map(r=>({id:r.id,worker:r.worker_id,amount:r.amount,reason:r.reason,date:r.date}));
+}
+function mapClients(rows){
+  return (rows||[]).map(r=>({id:r.id,name:r.name,phone:r.phone,address:r.address,type:r.type,debt:r.debt,note:r.note}));
+}
+
+// ── Load all data from Supabase ──────────────────────────────────────────────
+async function loadFromSupabase(){
+  showLoading('Supabase dan yuklanmoqda...');
+  try{
+    const [workers,products,production,sales,warehouseIn,expenses,attendance,fines,clients] = await Promise.all([
+      sbGet('workers'),
+      sbGet('products'),
+      sbGet('production','order=created_at.desc'),
+      sbGet('sales','order=created_at.desc'),
+      sbGet('warehouse_in'),
+      sbGet('expenses'),
+      sbGet('attendance'),
+      sbGet('fines'),
+      sbGet('clients'),
+    ]);
+    if(workers)  DB.workers     = mapWorkers(workers);
+    if(products) DB.products    = mapProducts(products);
+    if(production) DB.production= mapProduction(production);
+    if(sales)    DB.sales       = mapSales(sales);
+    if(warehouseIn) DB.warehouseIn = mapWarehouse(warehouseIn);
+    if(expenses) DB.expenses    = mapExpenses(expenses);
+    if(attendance) DB.attendance= mapAttendance(attendance);
+    if(fines)    DB.fines       = mapFines(fines);
+    if(clients)  DB.clients     = mapClients(clients);
+    hideLoading();
+    return true;
+  } catch(e){
+    hideLoading();
+    showNotif('Supabase ulanmadi — offline rejim','error');
+    console.error(e);
+    return false;
+  }
+}
+
+// ── Overwrite saveDB to push to Supabase ──────────────────────────────────────────────
+function saveDB(){
+  try{localStorage.setItem('zavod_db',JSON.stringify(DB));}catch(e){}
+  // Supabase sync is done per-operation (see individual save functions)
+}
+
+let currentRole='admin', currentUser=null;
+const USERS={admin:{pass:'1234',role:'admin',name:'Admin Bek'},manager:{pass:'1234',role:'manager',name:'Salim Ergashev'},ishchi1:{pass:'1234',role:'worker',name:'Tohir Karimov',wid:'W001'},ishchi2:{pass:'1234',role:'worker',name:'Jasur Aliyev',wid:'W002'}};
+let DB={
+  workers:[{id:'W001',name:'Tohir Karimov',position:'Operator',salary:2500000,status:'active'},{id:'W002',name:'Jasur Aliyev',position:'Montajchi',salary:2200000,status:'active'},{id:'W003',name:'Dilnoza Yusupova',position:'Nazoratchi',salary:2800000,status:'active'},{id:'W004',name:'Bobur Xasanov',position:'Haydovchi',salary:2000000,status:'leave'}],
+  products:[{id:'P001',name:'Temir profil 40x40',kod:'TM-001',unit:'kg',price:45000,pricePerKg:false,ishbay:500,qopKg:50,stockKg:17100,barcode:'4006000001'},{id:'P002',name:'Temir list 2mm',kod:'TM-002',unit:'kg',price:12000,pricePerKg:false,ishbay:300,qopKg:40,stockKg:49600,barcode:'4006000002'},{id:'P003',name:'Quvur 1/2"',kod:'QV-001',unit:'kg',price:18000,pricePerKg:false,ishbay:400,qopKg:30,stockKg:17400,barcode:'4006000003'},{id:'P004',name:'Burchak 50x50',kod:'BR-001',unit:'kg',price:22000,pricePerKg:false,ishbay:450,qopKg:45,stockKg:19350,barcode:'4006000004'},{id:'P005',name:'Polosa 40x4',kod:'PL-001',unit:'kg',price:9500,pricePerKg:false,ishbay:250,qopKg:35,stockKg:26600,barcode:'4006000005'},{id:'P006',name:'Shveller №8',kod:'SH-001',unit:'kg',price:38000,pricePerKg:false,ishbay:600,qopKg:60,stockKg:13200,barcode:'4006000006'}],
+  production:[
+    // Har bir yozuv = 1 qop, o'z vazni bilan
+    {id:'PR001',worker:'W001',product:'P001',weight:48.2,date:'2026-03-10',shift:'1'},
+    {id:'PR002',worker:'W001',product:'P001',weight:51.7,date:'2026-03-10',shift:'1'},
+    {id:'PR003',worker:'W001',product:'P001',weight:49.5,date:'2026-03-10',shift:'1'},
+    {id:'PR004',worker:'W002',product:'P002',weight:39.8,date:'2026-03-10',shift:'1'},
+    {id:'PR005',worker:'W002',product:'P002',weight:41.3,date:'2026-03-10',shift:'1'},
+    {id:'PR006',worker:'W002',product:'P002',weight:38.6,date:'2026-03-10',shift:'1'},
+    {id:'PR007',worker:'W002',product:'P002',weight:40.1,date:'2026-03-10',shift:'1'},
+    {id:'PR008',worker:'W003',product:'P003',weight:31.4,date:'2026-03-10',shift:'2'},
+    {id:'PR009',worker:'W003',product:'P003',weight:29.8,date:'2026-03-10',shift:'2'},
+    {id:'PR010',worker:'W001',product:'P004',weight:46.2,date:'2026-03-09',shift:'1'},
+    {id:'PR011',worker:'W001',product:'P004',weight:44.7,date:'2026-03-09',shift:'1'},
+    {id:'PR012',worker:'W002',product:'P005',weight:35.9,date:'2026-03-09',shift:'2'},
+    {id:'PR013',worker:'W002',product:'P005',weight:34.2,date:'2026-03-09',shift:'2'},
+    {id:'PR014',worker:'W002',product:'P005',weight:36.8,date:'2026-03-09',shift:'2'},
+    {id:'PR015',worker:'W003',product:'P006',weight:59.1,date:'2026-03-08',shift:'1'},
+    {id:'PR016',worker:'W003',product:'P006',weight:61.4,date:'2026-03-08',shift:'1'},
+    {id:'PR017',worker:'W004',product:'P001',weight:50.3,date:'2026-03-08',shift:'2'},
+    {id:'PR018',worker:'W004',product:'P002',weight:42.5,date:'2026-03-08',shift:'2'},
+  ],
+  sales:[{id:'INV001',client:'Toshkent Qurilish',product:'P001',qty:50,total:2250000,date:'2026-03-10',status:'paid'},{id:'INV002',client:'Andijon Metal',product:'P002',qty:200,total:2400000,date:'2026-03-09',status:'paid'},{id:'INV003',client:'Samarkand Zavod',product:'P003',qty:100,total:1800000,date:'2026-03-08',status:'pending'},{id:'INV004',client:'Navoiy Sanoat',product:'P006',qty:30,total:1140000,date:'2026-03-07',status:'paid'}],
+  warehouseIn:[{id:'WI001',product:'P001',qty:200,weight:500,supplier:'MetalLux',date:'2026-03-05'},{id:'WI002',product:'P002',qty:500,weight:1000,supplier:'StillPro',date:'2026-03-06'}]
+};
+const ICO=`<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>`;
+
+function selectRole(r){currentRole=r;document.querySelectorAll('.role-tab').forEach((t,i)=>t.classList.toggle('active',['admin','manager','worker'][i]===r));document.getElementById('login-input').value={admin:'admin',manager:'manager',worker:'ishchi1'}[r];}
+
+async function doLogin(){
+  const login=document.getElementById('login-input').value.trim();
+  const pass=document.getElementById('pass-input').value;
+  // Load saved passwords
+  try{const pp=JSON.parse(localStorage.getItem('zavod_passes')||'{}');Object.keys(pp).forEach(k=>{if(USERS[k])USERS[k].pass=pp[k];});}catch(e){}
+  const user=USERS[login];
+  if(!user||user.pass!==pass){showNotif('Login yoki parol xato!','error');return;}
+  currentUser={...user,login};currentRole=user.role;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('tg-user').innerHTML=`Salom, <strong>${user.name}</strong>`;
+  const b=document.getElementById('role-badge');b.textContent=currentRole.toUpperCase();b.className=`role-chip ${currentRole}`;
+  buildSidebar();startClock();loadTheme();
+  // Load from Supabase first, fallback to localStorage
+  const ok = await loadFromSupabase();
+  if(!ok) loadDB();
+  setTimeout(()=>navigate(currentRole==='admin'?'dashboard':currentRole==='manager'?'sales':'w-input'),100);
+}
+function doLogout(){document.getElementById('login-screen').style.display='flex';document.getElementById('app').style.display='none';}
+function startClock(){const t=()=>{const e=document.getElementById('clock');if(e)e.textContent=new Date().toLocaleTimeString('uz-UZ');};t();setInterval(t,1000);}
+
+const MENUS={
+  admin:[
+    {s:'Asosiy',i:[
+      {id:'dashboard',ic:'📊',l:'Dashboard'},
+      {id:'workers',ic:'👷',l:'Ishchilar'},
+      {id:'products',ic:'📦',l:'Mahsulotlar'},
+    ]},
+    {s:'Ishlab Chiqarish',i:[
+      {id:'production-log',ic:'🏭',l:'Jurnal'},
+      {id:'w-input',ic:'⌨',l:'Kiritish'},
+    ]},
+    {s:'Sotuv',i:[
+      {id:'sales',ic:'🛒',l:'Sotuvlar'},
+      {id:'new-sale',ic:'➕',l:'Yangi Sotuv'},
+    ]},
+    {s:'Moliya',i:[
+      {id:'salaries',ic:'💰',l:'Oyliklar'},
+      {id:'reports',ic:'📋',l:'Hisobotlar'},
+    ]},
+    {s:'Ombor',i:[
+      {id:'warehouse',ic:'🏗',l:'Ombor'},
+      {id:'stock-view',ic:'📈',l:'Qoldiqlar'},
+    ]},
+    {s:'Kengaytirilgan',i:[
+      {id:'finance',ic:'💸',l:'Moliya'},
+      {id:'attendance',ic:'📅',l:'Davomat'},
+      {id:'clients',ic:'👥',l:'Mijozlar (CRM)'},
+      {id:'settings',ic:'⚙',l:'Sozlamalar'},
+    ]},
+  ],
+  manager:[
+    {s:'Sotuv',i:[{id:'sales',ic:'🛒',l:'Sotuvlar'},{id:'new-sale',ic:'➕',l:'Yangi sotuv'},{id:'sales-history',ic:'📄',l:'Sotuv tarixi'}]},
+    {s:'Ombor',i:[{id:'stock-view',ic:'📦',l:'Qoldiqlar'}]}
+  ],
+  worker:[
+    {s:'Ishlab Chiqarish',i:[{id:'w-input',ic:'⌨',l:'Kiritish'},{id:'w-my-stat',ic:'📊',l:'Statistikam'}]}
+  ]
+};
+function buildSidebar(){
+  document.getElementById('sidebar').innerHTML=MENUS[currentRole].map(s=>`<div class="sb-sec"><div class="sb-label">${s.s}</div>${s.i.map(x=>`<div class="nav-item" id="nav-${x.id}" onclick="navigate('${x.id}')"><div class="nav-ic">${x.ic}</div><span>${x.l}</span></div>`).join('')}</div>`).join('');
+}
+function navigate(id){
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  const n=document.getElementById('nav-'+id);if(n)n.classList.add('active');
+  const c=document.getElementById('content');c.className='content fade-in';
+  c.innerHTML=renderPanel(id);initPanel(id);
+}
+const PANELS={dashboard:renderDashboard,workers:renderWorkers,products:renderProducts,'production-log':renderProdLog,salaries:renderSalaries,reports:renderReports,warehouse:renderWarehouse,sales:renderSales,'new-sale':renderNewSale,'sales-history':renderSales,'stock-view':renderStockView,'w-input':renderWorkerInput,'w-my-stat':renderWorkerStat,settings:renderSettings,finance:renderFinance,attendance:renderAttendance,clients:renderClients};
+function renderPanel(id){return(PANELS[id]||(() => `<div class="ph"><div><div class="pt">${id}</div></div></div>`))();}
+function initPanel(id){
+  if(id==='w-input'){setTimeout(()=>{renderWorkerLog();updateWPreview();},50);}
+  if(id==='new-sale')updateSalePrice();
+}
+
+// DASHBOARD
+function renderDashboard(){
+  const td=DB.production.filter(p=>p.date==='2026-03-10'),tq=td.reduce((s,p)=>s+p.qty,0),ts=DB.sales.reduce((s,p)=>s+p.total,0),aw=DB.workers.filter(w=>w.status==='active').length;
+  const bv=[120,145,98,167,145,tq],mx=Math.max(...bv);
+  const bars=['Mar 5','Mar 6','Mar 7','Mar 8','Mar 9','Mar 10'].map((d,i)=>`<div class="bw"><div class="bv">${bv[i]}</div><div class="bar" style="height:${Math.max(bv[i]/mx*90,4)}%"></div><div class="bl2">${d}</div></div>`).join('');
+  return`<div class="print-header"><h2>Dashboard</h2><div>${new Date().toLocaleDateString()}</div></div>
+  <div class="ph"><div><div class="pt">Dashboard</div><div class="ps">Bugungi holat — 10-mart 2026</div></div></div>
+  <div class="sg">
+    <div class="sc"><div class="si bl">🏭</div><div class="sl">Bugungi Ishlab Chiqarish</div><div class="sv">${tq}<span class="su">dona</span></div><div class="str up">↑ 12% kechadan ko'p</div></div>
+    <div class="sc"><div class="si gr">👷</div><div class="sl">Faol Ishchilar</div><div class="sv">${aw}<span class="su">kishi</span></div><div class="str up">↑ Barcha joyida</div></div>
+    <div class="sc"><div class="si or">💰</div><div class="sl">Umumiy Sotuv</div><div class="sv">${(ts/1000000).toFixed(1)}<span class="su">mln UZS</span></div><div class="str up">↑ 8% o'tgan oydan</div></div>
+    <div class="sc"><div class="si pu">📦</div><div class="sl">Mahsulot Turlari</div><div class="sv">${DB.products.length}<span class="su">tur</span></div><div class="str ne">Omborda mavjud</div></div>
+  </div>
+  <div class="crow">
+    <div class="cc"><div class="ctit">Haftalik Ishlab Chiqarish</div><div class="bc">${bars}</div></div>
+    <div class="cc"><div class="ctit">Bugungi Jadval</div>${td.map(p=>{const w=DB.workers.find(x=>x.id===p.worker),pr=DB.products.find(x=>x.id===p.product);return`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div style="width:30px;height:30px;border-radius:7px;background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">👷</div>
+      <div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:13px;">${w?.name||p.worker}</div><div style="font-size:11px;color:var(--muted);">${pr?.name||p.product}</div></div>
+      <span class="badge badge-green">${p.qty} dona</span>
+    </div>`;}).join('')}</div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">Oxirgi Sotuvlar</div></div>
+  <table><thead><tr><th>Raqam</th><th>Mijoz</th><th>Summa</th><th>Sana</th><th>Holat</th></tr></thead>
+  <tbody>${DB.sales.slice(0,4).map(s=>`<tr>
+    <td><span class="id-tag">${s.id}</span></td>
+    <td style="font-weight:600;">${s.client}</td>
+    <td style="font-weight:700;color:var(--green);">${s.total.toLocaleString()} UZS</td>
+    <td style="color:var(--muted);">${s.date}</td>
+    <td><span class="badge ${s.status==='paid'?'badge-green':'badge-yellow'}">${s.status==='paid'?'To\'langan':'Kutmoqda'}</span></td>
+  </tr>`).join('')}</tbody></table></div>`;
+}
+
+// WORKERS
+function renderWorkers(){return`
+  <div class="print-header"><h2>Ishchilar Ro'yxati</h2><div>${new Date().toLocaleDateString()}</div></div>
+  <div class="ph"><div><div class="pt">Ishchilar Bazasi</div><div class="ps">${DB.workers.length} ta ishchi</div></div>
+  <div class="pa"><button class="btn btn-s" onclick="window.print()">🖨 Chop</button><button class="btn btn-s" onclick="exportCSV('wtb','ishchilar')">📊 Export</button><button class="btn btn-p" onclick="addWorker()">+ Yangi Ishchi</button></div></div>
+  <div class="sbar"><div class="sw">${ICO}<input class="si2" id="ws" placeholder="Ism, ID yoki lavozim..." oninput="fWorkers()"></div>
+  <select class="fsel" id="wf" onchange="fWorkers()"><option value="">Barcha holat</option><option value="active">✅ Faol</option><option value="leave">🟡 Ta'tilda</option></select>
+  <span class="rc" id="wr"></span></div>
+  <div class="card"><table><thead><tr><th>ID</th><th>Ism Familya</th><th>Lavozim</th><th>Oylik</th><th>Holat</th><th class="no-print">Amal</th></tr></thead>
+  <tbody id="wtb">${wRows()}</tbody></table></div>`;}
+function wRows(l){const a=l||DB.workers;if(!a.length)return`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">Hech narsa topilmadi</td></tr>`;
+  return a.map(w=>`<tr><td><span class="id-tag">${w.id}</span></td><td style="font-weight:600;">${w.name}</td><td style="color:var(--muted);">${w.position}</td><td style="font-weight:600;color:var(--green);">${w.salary.toLocaleString()} UZS</td><td><span class="badge ${w.status==='active'?'badge-green':'badge-yellow'}">${w.status==='active'?'Faol':'Ta\'tilda'}</span></td><td class="no-print"><button class="btn btn-s btn-sm" onclick="editWorker('${w.id}')">✏ Tahrir</button></td></tr>`).join('');}
+function fWorkers(){const q=(document.getElementById('ws')?.value||'').toLowerCase(),s=document.getElementById('wf')?.value||'',f=DB.workers.filter(w=>(!q||w.name.toLowerCase().includes(q)||w.id.toLowerCase().includes(q)||w.position.toLowerCase().includes(q))&&(!s||w.status===s));document.getElementById('wtb').innerHTML=wRows(f);document.getElementById('wr').textContent=`${f.length} ta`;}
+function addWorker(){document.getElementById('mb').innerHTML=`<div class="mtitle">👷 Yangi Ishchi</div><div class="fg"><div class="fg1"><label class="fl">Ism Familya</label><input class="fi" id="nw-n" placeholder="To'liq ism"></div><div class="fg1"><label class="fl">Lavozim</label><input class="fi" id="nw-p" placeholder="Operator..."></div></div><div class="fg"><div class="fg1"><label class="fl">Oylik (UZS)</label><input class="fi" id="nw-s" type="number" placeholder="2500000"></div><div class="fg1"><label class="fl">Holat</label><select class="fsl" id="nw-st"><option value="active">Faol</option><option value="leave">Ta'tilda</option></select></div></div><div class="mfoot"><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-p" onclick="saveWorker()">Saqlash →</button></div>`;openModal();}
+function saveWorker(){const n=document.getElementById('nw-n').value,p=document.getElementById('nw-p').value;if(!n||!p){showNotif('Maydonlarni to\'ldiring!','error');return;}DB.workers.push({id:'W'+String(DB.workers.length+1).padStart(3,'0'),name:n,position:p,salary:parseInt(document.getElementById('nw-s').value)||0,status:document.getElementById('nw-st').value});closeModal();navigate('workers');showNotif(`${n} qo'shildi!`);}
+function editWorker(id){const w=DB.workers.find(x=>x.id===id);document.getElementById('mb').innerHTML=`<div class="mtitle">✏ Tahrirlash — ${w.id}</div><div class="fg"><div class="fg1"><label class="fl">Ism</label><input class="fi" id="ew-n" value="${w.name}"></div><div class="fg1"><label class="fl">Lavozim</label><input class="fi" id="ew-p" value="${w.position}"></div></div><div class="fg"><div class="fg1"><label class="fl">Oylik</label><input class="fi" id="ew-s" type="number" value="${w.salary}"></div><div class="fg1"><label class="fl">Holat</label><select class="fsl" id="ew-st"><option value="active" ${w.status==='active'?'selected':''}>Faol</option><option value="leave" ${w.status==='leave'?'selected':''}>Ta'tilda</option></select></div></div><div class="mfoot"><button class="btn btn-del" onclick="delWorker('${id}')">O'chirish</button><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-p" onclick="updWorker('${id}')">Yangilash →</button></div>`;openModal();}
+function updWorker(id){const w=DB.workers.find(x=>x.id===id);w.name=document.getElementById('ew-n').value;w.position=document.getElementById('ew-p').value;w.salary=parseInt(document.getElementById('ew-s').value)||0;w.status=document.getElementById('ew-st').value;closeModal();navigate('workers');showNotif('Yangilandi!');}
+function delWorker(id){if(!confirm('O\'chirilsinmi?'))return;DB.workers=DB.workers.filter(w=>w.id!==id);closeModal();navigate('workers');showNotif('O\'chirildi!');}
+
+// PRODUCTS
+// helpers
+function pQoplar(p){return p.qopKg>0?Math.floor((p.stockKg||0)/p.qopKg):0;}
+function pKg(p){return p.stockKg||0;}
+function pNarxLabel(p){return p.pricePerKg?`${p.price.toLocaleString()} UZS/kg`:`${p.price.toLocaleString()} UZS/qop`;}
+function pStockBadge(p){const q=pQoplar(p);const cl=q>50?'badge-green':q>10?'badge-yellow':'badge-red';return`<span class="${'badge '+cl}">${q} qop</span> <span style="color:var(--muted);font-size:11px;">(${pKg(p).toLocaleString()} kg)</span>`;}
+
+function renderProducts(){return`
+  <div class="print-header"><h2>Mahsulotlar Katalogi</h2><div>${new Date().toLocaleDateString()}</div></div>
+  <div class="ph"><div><div class="pt">Mahsulotlar Katalogi</div><div class="ps">${DB.products.length} ta mahsulot turi</div></div>
+  <div class="pa"><button class="btn btn-s" onclick="window.print()">🖨 Chop</button><button class="btn btn-s" onclick="exportCSV('ptb','mahsulotlar')">📊 Export</button><button class="btn btn-p" onclick="addProduct()">+ Yangi Mahsulot</button></div></div>
+  <div class="sbar"><div class="sw">${ICO}<input class="si2" id="ps" placeholder="Nom, ID yoki barcode..." oninput="fProducts()"></div>
+  <select class="fsel" id="pf" onchange="fProducts()"><option value="">Barcha qoldiq</option><option value="ok">✅ Yetarli (50+ qop)</option><option value="low">🟡 Kam (10–50 qop)</option><option value="cr">🔴 Kritik (&lt;10 qop)</option></select>
+  <span class="rc" id="pr"></span></div>
+  <div class="card"><table><thead><tr><th>ID</th><th>Kod</th><th>Nomi</th><th>1 Qop</th><th>Narxi</th><th>Ishbay/qop</th><th>Qoldiq (qop + kg)</th><th>Barcode</th><th class="no-print">Amal</th></tr></thead>
+  <tbody id="ptb">${pRows()}</tbody></table></div>`;}
+
+function pRows(l){
+  const a=l||DB.products;
+  if(!a.length)return`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">Topilmadi</td></tr>`;
+  return a.map(p=>`<tr>
+    <td><span class="id-tag">${p.id}</span></td>
+    <td style="font-family:var(--mono);font-size:12px;color:var(--purple);font-weight:600;">${p.kod||'—'}</td>
+    <td style="font-weight:600;">${p.name}</td>
+    <td style="color:var(--muted);font-size:12px;">${p.qopKg||'?'} kg/qop</td>
+    <td style="font-weight:600;color:var(--green);">${pNarxLabel(p)}</td>
+    <td style="font-weight:600;color:var(--orange);">${(p.ishbay||0).toLocaleString()} UZS/qop</td>
+    <td>${pStockBadge(p)}</td>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${p.barcode||'—'}</td>
+    <td class="no-print"><button class="btn btn-s btn-sm" onclick="editProduct('${p.id}')">✏</button></td>
+  </tr>`).join('');}
+
+function fProducts(){
+  const q=(document.getElementById('ps')?.value||'').toLowerCase(),s=document.getElementById('pf')?.value||'';
+  const f=DB.products.filter(p=>{
+    const mq=!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||(p.barcode||'').includes(q)||(p.kod||'').toLowerCase().includes(q);
+    const qop=pQoplar(p);
+    const ms=!s||(s==='ok'&&qop>50)||(s==='low'&&qop>=10&&qop<=50)||(s==='cr'&&qop<10);
+    return mq&&ms;
+  });
+  document.getElementById('ptb').innerHTML=pRows(f);
+  document.getElementById('pr').textContent=`${f.length} ta`;
+}
+
+function prodModalHTML(p){
+  // p = existing product for edit, or null for add
+  const isEdit=!!p;
+  const pre=isEdit?'ep':'np';
+  const perKg=isEdit?(p.pricePerKg||false):false;
+  return`
+  <div class="mtitle">${isEdit?`✏ Mahsulot Tahrirlash — ${p.id}`:'📦 Yangi Mahsulot'}</div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Nomi</label><input class="fi" id="${pre}-n" placeholder="Mahsulot nomi" value="${isEdit?p.name:''}"></div>
+    <div class="fg1"><label class="fl">Tovar Kodi</label><input class="fi" id="${pre}-kod" placeholder="TM-001" value="${isEdit?(p.kod||''):''}"></div>
+  </div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Barcode</label><input class="fi" id="${pre}-b" placeholder="4006000007" value="${isEdit?(p.barcode||''):''}"></div>
+    <div class="fg1"><label class="fl">1 Qop = ? kg</label><input class="fi" id="${pre}-qkg" type="number" placeholder="50" value="${isEdit?(p.qopKg||50):50}"></div>
+  </div>
+
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:14px 16px;margin-bottom:14px;">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:10px;">💰 Narx sozlamalari</div>
+    <div class="fg" style="margin-bottom:0;">
+      <div class="fg1">
+        <label class="fl">Narxi (UZS)</label>
+        <input class="fi" id="${pre}-p" type="number" placeholder="0" value="${isEdit?p.price:0}" oninput="updatePriceLabel('${pre}')">
+        <div id="${pre}-plabel" style="font-size:11px;margin-top:4px;font-weight:600;color:var(--accent);">${isEdit?pNarxLabel(p):'0 UZS/qop'}</div>
+      </div>
+      <div class="fg1" style="display:flex;flex-direction:column;justify-content:flex-end;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px;background:${perKg?'var(--accent-l)':'var(--bg)'};border:1.5px solid ${perKg?'var(--accent)':'var(--border)'};border-radius:var(--rs);transition:all .2s;" id="${pre}-kglabel">
+          <input type="checkbox" id="${pre}-perkg" ${perKg?'checked':''} onchange="togglePriceMode('${pre}')" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent);">
+          <div><div style="font-size:13px;font-weight:600;color:var(--text2);">kg boshiga</div><div style="font-size:11px;color:var(--muted);">Galochka = narx kg uchun</div></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--green-bg);border:1.5px solid var(--green);border-radius:var(--rs);padding:14px 16px;margin-bottom:14px;">
+    <div class="fg1">
+      <label class="fl" style="color:var(--green);">🎁 Ishbay (UZS/qop) — Ishchi bonusi</label>
+      <input class="fi" id="${pre}-ishbay" type="number" placeholder="500" value="${isEdit?(p.ishbay||0):0}" style="border-color:var(--green);background:white;">
+      <div style="font-size:11px;color:var(--green);margin-top:3px;">Har bir qop uchun ishchiga beriladigan bonus</div>
+    </div>
+  </div>
+
+  ${isEdit?`
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:14px 16px;margin-bottom:14px;">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:10px;">📦 Qoldiq</div>
+    <div class="fg" style="margin-bottom:0;">
+      <div class="fg1">
+        <label class="fl">Qop soni</label>
+        <input class="fi" id="ep-sq" type="number" value="${pQoplar(p)}" oninput="syncStock('ep')">
+      </div>
+      <div class="fg1">
+        <label class="fl">kg (avtomatik)</label>
+        <input class="fi" id="ep-skg" type="number" value="${pKg(p)}" readonly style="background:var(--accent-l);color:var(--accent);font-weight:700;">
+      </div>
+    </div>
+  </div>`:''}
+  <div class="mfoot">
+    <button class="btn btn-s" onclick="closeModal()">Bekor</button>
+    <button class="btn btn-p" onclick="${isEdit?`updProduct('${p.id}')`:'saveProduct()'}">
+      ${isEdit?'Yangilash →':'Saqlash →'}
+    </button>
+  </div>`;
+}
+
+function updatePriceLabel(pre){
+  const price=parseInt(document.getElementById(`${pre}-p`)?.value)||0;
+  const isKg=document.getElementById(`${pre}-perkg`)?.checked||false;
+  const el=document.getElementById(`${pre}-plabel`);
+  if(el) el.textContent=`${price.toLocaleString()} UZS/${isKg?'kg':'qop'}`;
+}
+
+function togglePriceMode(pre){
+  const cb=document.getElementById(`${pre}-perkg`);
+  const lbl=document.getElementById(`${pre}-kglabel`);
+  if(cb.checked){lbl.style.background='var(--accent-l)';lbl.style.borderColor='var(--accent)';}
+  else{lbl.style.background='var(--bg)';lbl.style.borderColor='var(--border)';}
+  updatePriceLabel(pre);
+}
+
+function syncStock(pre){
+  const qop=parseInt(document.getElementById(`${pre}-sq`)?.value)||0;
+  const qkg=parseInt(document.getElementById(`${pre}-qkg`)?.value)||50;
+  const kgEl=document.getElementById(`${pre}-skg`);
+  if(kgEl) kgEl.value=qop*qkg;
+}
+
+function addProduct(){document.getElementById('mb').innerHTML=prodModalHTML(null);openModal();}
+
+function saveProduct(){
+  const n=document.getElementById('np-n').value;
+  if(!n){showNotif('Nom kiritilmadi!','error');return;}
+  const qkg=parseInt(document.getElementById('np-qkg').value)||50;
+  DB.products.push({
+    id:'P'+String(DB.products.length+1).padStart(3,'0'),
+    name:n,
+    kod:document.getElementById('np-kod').value,
+    unit:'kg',
+    price:parseInt(document.getElementById('np-p').value)||0,
+    pricePerKg:document.getElementById('np-perkg').checked,
+    ishbay:parseInt(document.getElementById('np-ishbay').value)||0,
+    qopKg:qkg,
+    stockKg:0,
+    barcode:document.getElementById('np-b').value
+  });
+  const np=DB.products[DB.products.length-1];
+  sbUpsert('products',{id:np.id,name:np.name,kod:np.kod,price:np.price,price_per_kg:np.pricePerKg,ishbay:np.ishbay,qop_kg:np.qopKg,stock_kg:np.stockKg,barcode:np.barcode});
+  saveDB();closeModal();navigate('products');showNotif(`${n} qo'shildi!`);
+}
+
+function editProduct(id){
+  const p=DB.products.find(x=>x.id===id);
+  document.getElementById('mb').innerHTML=prodModalHTML(p);
+  openModal();
+}
+
+function updProduct(id){
+  const p=DB.products.find(x=>x.id===id);
+  const qkg=parseInt(document.getElementById('ep-qkg').value)||50;
+  const qop=parseInt(document.getElementById('ep-sq').value)||0;
+  p.name=document.getElementById('ep-n').value;
+  p.kod=document.getElementById('ep-kod').value;
+  p.barcode=document.getElementById('ep-b').value;
+  p.price=parseInt(document.getElementById('ep-p').value)||0;
+  p.pricePerKg=document.getElementById('ep-perkg').checked;
+  p.ishbay=parseInt(document.getElementById('ep-ishbay').value)||0;
+  p.qopKg=qkg;
+  p.stockKg=qop*qkg;
+  const up=DB.products.find(x=>x.id===id);
+  if(up) sbUpsert('products',{id:up.id,name:up.name,kod:up.kod,price:up.price,price_per_kg:up.pricePerKg,ishbay:up.ishbay,qop_kg:up.qopKg,stock_kg:up.stockKg,barcode:up.barcode});
+  saveDB();closeModal();navigate('products');showNotif('Yangilandi!');
+}
+
+// PRODUCTION LOG
+function renderProdLog(){
+  const today='2026-03-10';
+  const allP=DB.production;
+  const todayP=allP.filter(p=>p.date===today);
+  const todayQop=todayP.reduce((s,p)=>s+p.qty,0);
+  const todayKg=todayP.reduce((s,p)=>s+(p.weight||0),0);
+  const monthQop=allP.reduce((s,p)=>s+p.qty,0);
+  const monthKg=allP.reduce((s,p)=>s+(p.weight||0),0);
+  const todayBonus=todayP.reduce((s,p)=>{const pr=DB.products.find(x=>x.id===p.product);return s+p.qty*(pr?.ishbay||0);},0);
+
+  // Ishchi progress barlari
+  const wStats=DB.workers.map(w=>{
+    const wp=todayP.filter(p=>p.worker===w.id);
+    return{w,qop:wp.reduce((s,p)=>s+p.qty,0),bonus:wp.reduce((s,p)=>{const pr=DB.products.find(x=>x.id===p.product);return s+p.qty*(pr?.ishbay||0);},0)};
+  }).filter(x=>x.qop>0);
+
+  // Mahsulot barlari
+  const pStats=DB.products.map(pr=>{
+    const pp=todayP.filter(p=>p.product===pr.id);
+    return{pr,qop:pp.reduce((s,p)=>s+p.qty,0)};
+  }).filter(x=>x.qop>0).sort((a,b)=>b.qop-a.qop);
+
+  // Haftalik grafik
+  const dayLabels=['Mar 5','Mar 6','Mar 7','Mar 8','Mar 9','Bugun'];
+  const dayVals=[120,145,98,167,145,todayQop||165];
+  const maxV=Math.max(...dayVals,1);
+  const bars=dayLabels.map((d,i)=>`<div class="bw"><div class="bv">${dayVals[i]}</div><div class="bar" style="height:${Math.max(dayVals[i]/maxV*88,5)}%"></div><div class="bl2">${d}</div></div>`).join('');
+
+  return`
+  <div class="print-header"><h2>Ishlab Chiqarish Jurnali</h2><div>${new Date().toLocaleDateString()}</div></div>
+  <div class="ph">
+    <div><div class="pt">Ishlab Chiqarish Jurnali</div><div class="ps">Barcha smenalar — Mart 2026</div></div>
+    <div class="pa">
+      <button class="btn btn-s" id="pl-view-btn" onclick="plToggleView()">👥 Ishchi bo'yicha</button>
+      <button class="btn btn-s" onclick="window.print()">🖨 Chop</button>
+      <button class="btn btn-s" onclick="exportCSV('pltb','ishlab-chiqarish')">📊 Export</button>
+    </div>
+  </div>
+
+  <div class="sg" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+    <div class="sc"><div class="si bl">📦</div><div class="sl">Bugun (qop)</div><div class="sv">${todayQop}<span class="su">qop</span></div><div class="str up">↑ Faol smena</div></div>
+    <div class="sc"><div class="si gr">⚖</div><div class="sl">Bugun (kg)</div><div class="sv">${todayKg.toFixed(0)}<span class="su">kg</span></div><div class="str neutral">&nbsp;</div></div>
+    <div class="sc"><div class="si or">🎁</div><div class="sl">Bugungi Bonus</div><div class="sv">${(todayBonus/1000).toFixed(0)}<span class="su">K UZS</span></div><div class="str up">Ishchilar</div></div>
+    <div class="sc"><div class="si pu">📈</div><div class="sl">Bu oy jami</div><div class="sv">${monthQop}<span class="su">qop</span></div><div class="str neutral">${monthKg.toFixed(0)} kg</div></div>
+  </div>
+
+  <div class="crow" style="margin-bottom:20px;">
+    <div class="card" style="padding:18px;">
+      <div class="ctit">📊 Haftalik grafik (qop)</div>
+      <div class="bc">${bars}</div>
+    </div>
+    <div class="card" style="padding:18px;">
+      <div class="ctit" style="margin-bottom:12px;">👷 Bugun — Ishchi natijasi</div>
+      ${wStats.length ? wStats.map(x=>{
+        const pct=Math.round(x.qop/Math.max(todayQop,1)*100);
+        return`<div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:600;">${x.w.name}</span>
+            <span style="font-size:12px;color:var(--accent);font-weight:700;">${x.qop} qop &nbsp;·&nbsp; <span style="color:var(--green);">+${x.bonus.toLocaleString()} UZS</span></span>
+          </div>
+          <div style="background:var(--border);border-radius:20px;height:8px;">
+            <div style="background:linear-gradient(90deg,#2563eb,#60a5fa);width:${pct}%;height:8px;border-radius:20px;transition:width .5s;"></div>
+          </div>
+        </div>`;
+      }).join('') : `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Bugun hali kiritilmagan</div>`}
+      <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px;">
+        <div class="ctit" style="margin-bottom:10px;">📦 Bugun — Mahsulot bo'yicha</div>
+        ${pStats.length ? pStats.map(x=>{
+          const pct=Math.round(x.qop/Math.max(todayQop,1)*100);
+          return`<div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+              <span style="font-size:12px;color:var(--muted);">${x.pr.name}</span>
+              <span style="font-size:12px;font-weight:700;color:var(--green);">${x.qop} qop</span>
+            </div>
+            <div style="background:var(--border);border-radius:20px;height:6px;">
+              <div style="background:linear-gradient(90deg,#16a34a,#4ade80);width:${pct}%;height:6px;border-radius:20px;"></div>
+            </div>
+          </div>`;
+        }).join('') : `<div style="color:var(--muted);font-size:13px;">Bugun hali kiritilmagan</div>`}
+      </div>
+    </div>
+  </div>
+
+  <div class="sbar" style="flex-wrap:wrap;gap:8px;">
+    <div class="sw">${ICO}<input class="si2" id="pls" placeholder="Ism yoki mahsulot..." oninput="fProd()"></div>
+    <select class="fsel" id="plwf" onchange="fProd()">
+      <option value="">Barcha ishchilar</option>
+      ${DB.workers.map(w=>`<option value="${w.id}">${w.name}</option>`).join('')}
+    </select>
+    <select class="fsel" id="plpf" onchange="fProd()">
+      <option value="">Barcha mahsulotlar</option>
+      ${DB.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+    </select>
+    <select class="fsel" id="pldf" onchange="fProd()">
+      <option value="">Barcha kunlar</option>
+      <option value="2026-03-10">📅 Bugun</option>
+      <option value="2026-03-09">📅 Kecha</option>
+      <option value="2026-03-08">📅 8-mart</option>
+    </select>
+    <select class="fsel" id="plsf" onchange="fProd()">
+      <option value="">Barcha smenalar</option>
+      <option value="1">1-smena</option>
+      <option value="2">2-smena</option>
+      <option value="3">3-smena</option>
+    </select>
+    <span class="rc" id="plr"></span>
+  </div>
+
+  <div id="pl-summary" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;padding:10px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);font-size:13px;align-items:center;">
+    <span>Tanlangan: <b id="pl-s-count" style="color:var(--accent);">—</b></span>
+    <span style="color:var(--border);">|</span>
+    <span>Jami qop: <b id="pl-s-qop" style="color:var(--accent);">—</b></span>
+    <span style="color:var(--border);">|</span>
+    <span>Jami kg: <b id="pl-s-kg" style="color:var(--green);">—</b></span>
+    <span style="color:var(--border);">|</span>
+    <span>Bonus: <b id="pl-s-bonus" style="color:var(--orange);">—</b></span>
+  </div>
+
+  <div id="pl-table-view">
+    <div class="card"><table><thead><tr>
+      <th>ID</th><th>Sana</th><th>Ishchi</th><th>Mahsulot</th><th>Miqdor</th><th>Vazn</th><th>Smena</th><th>Bonus</th>
+      <th class="no-print">Amal</th>
+    </tr></thead>
+    <tbody id="pltb">${plRows()}</tbody></table></div>
+  </div>
+
+  <div id="pl-group-view" style="display:none;" id="pl-grouped-wrap">
+    <div id="pl-grouped"></div>
+  </div>`;
+}
+
+let _plView='table';
+function plToggleView(){
+  _plView=_plView==='table'?'grouped':'table';
+  const tableEl=document.getElementById('pl-table-view');
+  const groupEl=document.getElementById('pl-group-view');
+  const btn=document.getElementById('pl-view-btn');
+  if(_plView==='grouped'){
+    tableEl.style.display='none';
+    groupEl.style.display='block';
+    btn.textContent='📋 Jadval ko\'rinish';
+    renderPlGrouped();
+  } else {
+    tableEl.style.display='block';
+    groupEl.style.display='none';
+    btn.textContent='👥 Ishchi bo\'yicha';
+  }
+}
+
+function renderPlGrouped(){
+  const filtered=getFilteredProd();
+  const byWorker={};
+  filtered.forEach(p=>{if(!byWorker[p.worker])byWorker[p.worker]=[];byWorker[p.worker].push(p);});
+  const html=Object.entries(byWorker).map(([wid,rows])=>{
+    const w=DB.workers.find(x=>x.id===wid);
+    const tQop=rows.reduce((s,p)=>s+p.qty,0);
+    const tKg=rows.reduce((s,p)=>s+(p.weight||0),0);
+    const tBonus=rows.reduce((s,p)=>{const pr=DB.products.find(x=>x.id===p.product);return s+p.qty*(pr?.ishbay||0);},0);
+    return`<div class="card" style="margin-bottom:16px;">
+      <div class="ch" style="background:var(--accent-l);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:14px 18px;">
+        <div>
+          <div style="font-weight:700;color:var(--accent);font-size:15px;">👷 ${w?.name||wid}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${w?.position||''} · ${tQop} qop · ${tKg.toFixed(0)} kg</div>
+        </div>
+        <span class="badge badge-green" style="font-size:13px;padding:6px 12px;">+${tBonus.toLocaleString()} UZS</span>
+      </div>
+      <table><thead><tr><th>Sana</th><th>Mahsulot</th><th>Miqdor</th><th>Vazn</th><th>Smena</th><th>Bonus</th></tr></thead>
+      <tbody>${rows.map(p=>{
+        const pr=DB.products.find(x=>x.id===p.product);
+        const bonus=p.qty*(pr?.ishbay||0);
+        return`<tr>
+          <td style="color:var(--muted);font-size:12px;">${p.date}</td>
+          <td style="font-weight:600;">${pr?.name||p.product}</td>
+          <td><span class="badge badge-blue">${p.qty} qop</span></td>
+          <td style="color:var(--muted);">${p.weight} kg</td>
+          <td><span class="badge badge-${p.shift==='1'?'green':p.shift==='2'?'orange':'purple'}">Smena ${p.shift}</span></td>
+          <td style="font-weight:700;color:var(--green);">+${bonus.toLocaleString()}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  }).join('')||`<div style="text-align:center;color:var(--muted);padding:32px;">Hech narsa topilmadi</div>`;
+  document.getElementById('pl-grouped').innerHTML=html;
+}
+
+function getFilteredProd(){
+  const q=(document.getElementById('pls')?.value||'').toLowerCase();
+  const d=document.getElementById('pldf')?.value||'';
+  const s=document.getElementById('plsf')?.value||'';
+  const wf=document.getElementById('plwf')?.value||'';
+  const pf=document.getElementById('plpf')?.value||'';
+  return DB.production.filter(p=>{
+    const w=DB.workers.find(x=>x.id===p.worker);
+    const pr=DB.products.find(x=>x.id===p.product);
+    return(!q||(w?.name||'').toLowerCase().includes(q)||(pr?.name||'').toLowerCase().includes(q))
+      &&(!d||p.date===d)&&(!s||p.shift===s)&&(!wf||p.worker===wf)&&(!pf||p.product===pf);
+  });
+}
+
+function plRows(l){
+  const a=l||DB.production;
+  if(!a.length)return`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">Hech narsa topilmadi</td></tr>`;
+  return a.map(p=>{
+    const w=DB.workers.find(x=>x.id===p.worker);
+    const pr=DB.products.find(x=>x.id===p.product);
+    const bonus=p.qty*(pr?.ishbay||0);
+    const shColor=p.shift==='1'?'badge-green':p.shift==='2'?'badge-orange':'badge-purple';
+    return`<tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${p.id}</td>
+      <td style="color:var(--muted);font-size:12px;">${p.date}</td>
+      <td><div style="font-weight:600;">${w?.name||p.worker}</div><div style="font-size:11px;color:var(--muted);">${w?.position||''}</div></td>
+      <td>${pr?.name||p.product}</td>
+      <td><span class="badge badge-blue">${p.qty} qop</span></td>
+      <td style="color:var(--muted);">${(p.weight||0).toFixed(1)} kg</td>
+      <td><span class="badge ${shColor}">Smena ${p.shift}</span></td>
+      <td style="font-weight:700;color:var(--green);">+${bonus.toLocaleString()}</td>
+      <td class="no-print"><button class="btn btn-del btn-sm" onclick="delProd('${p.id}')" title="O'chirish">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function delProd(id){
+  if(!confirm("Yozuvni o'chirishni tasdiqlaysizmi?"))return;
+  DB.production=DB.production.filter(p=>p.id!==id);
+  sbDelete('production',id);
+  saveDB();fProd();showNotif("Yozuv o'chirildi!");
+}
+
+function fProd(){
+  const f=getFilteredProd();
+  const el=document.getElementById('pltb');
+  if(el)el.innerHTML=plRows(f);
+  const rc=document.getElementById('plr');
+  if(rc)rc.textContent=`${f.length} ta`;
+  // Summary bar
+  const tQop=f.reduce((s,p)=>s+p.qty,0);
+  const tKg=f.reduce((s,p)=>s+(p.weight||0),0);
+  const tBonus=f.reduce((s,p)=>{const pr=DB.products.find(x=>x.id===p.product);return s+p.qty*(pr?.ishbay||0);},0);
+  const sc=document.getElementById('pl-s-count');if(sc)sc.textContent=f.length+' ta';
+  const sq=document.getElementById('pl-s-qop');if(sq)sq.textContent=tQop+' qop';
+  const sk=document.getElementById('pl-s-kg');if(sk)sk.textContent=tKg.toFixed(0)+' kg';
+  const sb=document.getElementById('pl-s-bonus');if(sb)sb.textContent='+'+tBonus.toLocaleString()+' UZS';
+  if(_plView==='grouped')renderPlGrouped();
+}
+
+// SALARIES
+function renderSalaries(){return`
+  <div class="print-header"><h2>Oylik Jadvali — Mart 2026</h2></div>
+  <div class="ph"><div><div class="pt">Oylik Hisoblash</div><div class="ps">Mart 2026</div></div>
+  <div class="pa"><button class="btn btn-s" onclick="window.print()">🖨 Chop</button><button class="btn btn-s" onclick="exportCSV('saltb','oyliklar')">📊 Export</button></div></div>
+  <div class="sbar"><div class="sw">${ICO}<input class="si2" id="sals" placeholder="Ism bo'yicha..." oninput="fSal()"></div><span class="rc" id="salr"></span></div>
+  <div class="card"><table><thead><tr><th>ID</th><th>Ism</th><th>Lavozim</th><th>Asos Oylik</th><th>Bonus</th><th>Jami</th><th>Holat</th></tr></thead>
+  <tbody id="saltb">${salRows()}</tbody></table></div>`;}
+function salRows(l){return(l||DB.workers).map(w=>{
+  // Ishbay: har bir mahsulot uchun alohida ishbay narxi (kg * ishbay)
+  const bonus=DB.production.filter(p=>p.worker===w.id).reduce((s,p)=>{
+    const pr=DB.products.find(x=>x.id===p.product);
+    return s+(pr?.ishbay||0); // har bir yozuv = 1 qop, ishbay per qop
+  },0);
+  const t=w.salary+bonus;
+  return`<tr><td><span class="id-tag">${w.id}</span></td><td style="font-weight:600;">${w.name}</td><td style="color:var(--muted);">${w.position}</td><td>${w.salary.toLocaleString()}</td><td style="color:var(--orange);font-weight:600;">+${Math.round(bonus).toLocaleString()}</td><td style="font-weight:700;color:var(--green);">${Math.round(t).toLocaleString()} UZS</td><td><span class="badge badge-blue">Hisoblandi</span></td></tr>`;}).join('');}
+function fSal(){const q=(document.getElementById('sals')?.value||'').toLowerCase(),f=DB.workers.filter(w=>!q||w.name.toLowerCase().includes(q)||w.id.toLowerCase().includes(q));document.getElementById('saltb').innerHTML=salRows(f);document.getElementById('salr').textContent=`${f.length} ta`;}
+
+// REPORTS
+function renderReports(){const tp=DB.production.reduce((s,p)=>s+p.qty,0),ts=DB.sales.reduce((s,p)=>s+p.total,0);return`
+  <div class="ph"><div><div class="pt">Hisobotlar</div><div class="ps">Mart 2026 yig'indi</div></div>
+  <div class="pa"><button class="btn btn-s" onclick="window.print()">🖨 Chop</button><button class="btn btn-s" onclick="showNotif('1C ga yuborilmoqda...')">🔗 1C Sinx</button></div></div>
+  <div class="sg">
+    <div class="sc"><div class="si bl">🏭</div><div class="sl">Jami Ishlab Chiqarish</div><div class="sv">${tp}<span class="su">dona</span></div></div>
+    <div class="sc"><div class="si gr">💰</div><div class="sl">Jami Sotuv</div><div class="sv">${(ts/1000000).toFixed(2)}<span class="su">mln</span></div></div>
+    <div class="sc"><div class="si or">👷</div><div class="sl">Faol Ishchilar</div><div class="sv">${DB.workers.filter(w=>w.status==='active').length}</div></div>
+    <div class="sc"><div class="si pu">📦</div><div class="sl">Mahsulot Turlari</div><div class="sv">${DB.products.length}</div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">Mahsulot bo'yicha Hisobot</div></div>
+  <table><thead><tr><th>Mahsulot</th><th>Ishlab Chiqarilgan</th><th>Sotilgan</th><th>Ombor Qoldig'i</th><th>Qiymat</th></tr></thead>
+  <tbody>${DB.products.map(p=>{const pr=DB.production.filter(x=>x.product===p.id).reduce((s,x)=>s+x.qty,0),sl=DB.sales.filter(x=>x.product===p.id).reduce((s,x)=>s+x.qty,0);const qop=pQoplar(p),kg=pKg(p);const val=p.pricePerKg?kg*p.price:qop*p.price;return`<tr><td style="font-weight:600;">${p.name}</td><td><span class="badge badge-blue">${pr} qop</span></td><td><span class="badge badge-orange">${sl} qop</span></td><td style="font-weight:700;color:var(--green);">${qop} qop <span style="color:var(--muted);font-size:11px;">(${kg.toLocaleString()} kg)</span></td><td style="color:var(--muted);">${val.toLocaleString()} UZS</td></tr>`;}).join('')}</tbody></table></div>`;}
+
+// WAREHOUSE
+function renderWarehouse(){const tv=DB.products.reduce((s,p)=>s+(p.pricePerKg?pKg(p)*p.price:pQoplar(p)*p.price),0);return`
+  <div class="print-header"><h2>Ombor Holati</h2><div>${new Date().toLocaleDateString()}</div></div>
+  <div class="ph"><div><div class="pt">Ombor Boshqaruvi</div><div class="ps">Umumiy qiymat: ${(tv/1000000).toFixed(1)} mln UZS</div></div>
+  <div class="pa"><button class="btn btn-s" onclick="window.print()">🖨 Chop</button><button class="btn btn-s" onclick="openWOut()">− Chiqim</button><button class="btn btn-p" onclick="openWIn()">+ Kirim</button></div></div>
+  <div class="card"><div class="ch"><div class="ct">Ombor Qoldig'i</div></div>
+  <table><thead><tr><th>ID</th><th>Nomi</th><th>Birlik</th><th>Qoldiq</th><th>Narxi</th><th>Jami Qiymat</th></tr></thead>
+  <tbody>${DB.products.map(p=>{const qop=pQoplar(p),kg=pKg(p);const val=p.pricePerKg?kg*p.price:qop*p.price;const cl=qop>50?'badge-green':qop>10?'badge-yellow':'badge-red';return`<tr><td><span class="id-tag">${p.id}</span></td><td style="font-weight:600;">${p.name}</td><td style="color:var(--muted);">${p.qopKg||'?'} kg/qop</td><td><span class="${'badge '+cl}">${qop} qop</span> <span style="color:var(--muted);font-size:11px;">(${kg.toLocaleString()} kg)</span></td><td>${pNarxLabel(p)}</td><td style="font-weight:700;color:var(--green);">${val.toLocaleString()} UZS</td></tr>`;}).join('')}</tbody></table></div>
+  <div class="card"><div class="ch"><div class="ct">Oxirgi Kirimlar</div></div>
+  <table><thead><tr><th>ID</th><th>Mahsulot</th><th>Miqdor</th><th>Ta'minotchi</th><th>Sana</th></tr></thead>
+  <tbody>${DB.warehouseIn.map(w=>{const p=DB.products.find(x=>x.id===w.product);return`<tr><td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${w.id}</td><td style="font-weight:600;">${p?.name||w.product}</td><td><span class="badge badge-green">${w.qty}</span></td><td>${w.supplier}</td><td style="color:var(--muted);">${w.date}</td></tr>`;}).join('')}</tbody></table></div>`;}
+function openWIn(){document.getElementById('mb').innerHTML=`<div class="mtitle">📥 Mahsulot Kirimi</div><div class="fg"><div class="fg1"><label class="fl">Mahsulot</label><select class="fsl" id="wi-p">${DB.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div><div class="fg1"><label class="fl">Miqdor</label><input class="fi" id="wi-q" type="number" placeholder="0"></div></div><div class="fg"><div class="fg1"><label class="fl">Ta'minotchi</label><input class="fi" id="wi-s" placeholder="Kompaniya"></div><div class="fg1"><label class="fl">Vazn (kg)</label><input class="fi" id="wi-w" type="number" placeholder="0"></div></div><div class="mfoot"><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-ok" onclick="saveWIn()">✓ Qabul Qilish</button></div>`;openModal();}
+function saveWIn(){const pid=document.getElementById('wi-p').value,qty=parseInt(document.getElementById('wi-q').value)||0;if(!qty){showNotif('Miqdor kiritilmadi!','error');return;}const p=DB.products.find(x=>x.id===pid);const qkg=p.qopKg||50;p.stockKg=(p.stockKg||0)+qty*qkg;DB.warehouseIn.push({id:'WI'+String(DB.warehouseIn.length+1).padStart(3,'0'),product:pid,qty,weight:parseFloat(document.getElementById('wi-w').value)||0,supplier:document.getElementById('wi-s').value,date:'2026-03-10'});const newWI=DB.warehouseIn[DB.warehouseIn.length-1];
+  sbInsert('warehouse_in',{id:newWI.id,product_id:newWI.product,qty:newWI.qty,weight:newWI.weight,supplier:newWI.supplier,date:newWI.date});
+  sbUpdate('products',p.id,{stock_kg:p.stockKg});
+  saveDB();closeModal();navigate('warehouse');showNotif(`${qty} qop (${qty*qkg} kg) qabul qilindi!`);}
+function openWOut(){document.getElementById('mb').innerHTML=`<div class="mtitle">📤 Mahsulot Chiqimi</div><div class="fg"><div class="fg1"><label class="fl">Mahsulot</label><select class="fsl" id="wo-p">${DB.products.map(p=>`<option value="${p.id}">${p.name} (${pQoplar(p)} qop / ${pKg(p)} kg)</option>`).join('')}</select></div><div class="fg1"><label class="fl">Miqdor (qop)</label><input class="fi" id="wo-q" type="number" placeholder="0"></div></div><div class="mfoot"><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-del" onclick="saveWOut()">Chiqarish →</button></div>`;openModal();}
+function saveWOut(){const pid=document.getElementById('wo-p').value,qty=parseInt(document.getElementById('wo-q').value)||0;if(!qty){showNotif('Miqdor kiritilmadi!','error');return;}const p=DB.products.find(x=>x.id===pid);const qop=pQoplar(p);if(qty>qop){showNotif('Yetarli qop yo\'q!','error');return;}p.stockKg=(p.stockKg||0)-qty*(p.qopKg||50);sbUpdate('products',p.id,{stock_kg:p.stockKg});
+  saveDB();closeModal();navigate('warehouse');showNotif(`${qty} qop chiqarildi!`);}
+
+// SALES
+function renderSales(){const t=DB.sales.reduce((s,p)=>s+p.total,0);return`
+  <div class="print-header"><h2>Sotuvlar Jurnali</h2><div>${new Date().toLocaleDateString()} | ${t.toLocaleString()} UZS</div></div>
+  <div class="ph"><div><div class="pt">Sotuvlar</div><div class="ps">Manager: Salim Ergashev</div></div>
+  <div class="pa"><button class="btn btn-s" onclick="window.print()">🖨 Chop</button><button class="btn btn-s" onclick="exportCSV('stb','sotuvlar')">📊 Export</button><button class="btn btn-p" onclick="navigate('new-sale')">+ Yangi Sotuv</button></div></div>
+  <div class="sg" style="grid-template-columns:repeat(3,1fr);max-width:580px;margin-bottom:18px;">
+    <div class="sc"><div class="si or">💰</div><div class="sl">Jami</div><div class="sv">${(t/1000000).toFixed(2)}<span class="su">mln</span></div></div>
+    <div class="sc"><div class="si gr">✅</div><div class="sl">To'langan</div><div class="sv">${DB.sales.filter(s=>s.status==='paid').length}<span class="su">ta</span></div></div>
+    <div class="sc"><div class="si pu">⏳</div><div class="sl">Kutmoqda</div><div class="sv">${DB.sales.filter(s=>s.status==='pending').length}<span class="su">ta</span></div></div>
+  </div>
+  <div class="sbar"><div class="sw">${ICO}<input class="si2" id="ss" placeholder="Mijoz yoki raqam..." oninput="fSales()"></div>
+  <select class="fsel" id="sf" onchange="fSales()"><option value="">Barcha holat</option><option value="paid">✅ To'langan</option><option value="pending">⏳ Kutmoqda</option></select>
+  <span class="rc" id="sr"></span></div>
+  <div class="card"><table><thead><tr><th>Raqam</th><th>Mijoz</th><th>Mahsulot</th><th>Miqdor</th><th>Summa</th><th>Sana</th><th>Holat</th><th class="no-print">Amal</th></tr></thead>
+  <tbody id="stb">${sRows()}</tbody></table></div>`;}
+function sRows(l){const a=l||DB.sales;if(!a.length)return`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px;">Topilmadi</td></tr>`;
+  return a.map(s=>{const p=DB.products.find(x=>x.id===s.product);return`<tr><td><span class="id-tag">${s.id}</span></td><td style="font-weight:600;">${s.client}</td><td style="color:var(--muted);">${p?.name||s.product}</td><td>${s.qty}</td><td style="font-weight:700;color:var(--green);">${s.total.toLocaleString()} UZS</td><td style="color:var(--muted);">${s.date}</td><td><span class="badge ${s.status==='paid'?'badge-green':'badge-yellow'}">${s.status==='paid'?'To\'langan':'Kutmoqda'}</span></td><td class="no-print"><button class="btn btn-s btn-sm" onclick="printInv('${s.id}')">🖨 Nakladnoy</button></td></tr>`;}).join('');}
+function fSales(){const q=(document.getElementById('ss')?.value||'').toLowerCase(),s=document.getElementById('sf')?.value||'',f=DB.sales.filter(x=>(!q||x.client.toLowerCase().includes(q)||x.id.toLowerCase().includes(q))&&(!s||x.status===s));document.getElementById('stb').innerHTML=sRows(f);document.getElementById('sr').textContent=`${f.length} ta`;}
+
+function renderNewSale(){return`
+  <div class="ph"><div><div class="pt">Yangi Sotuv</div><div class="ps">Mahsulot sotish</div></div><div class="pa"><button class="btn btn-s" onclick="navigate('sales')">← Orqaga</button></div></div>
+  <div class="card" style="max-width:620px;"><div class="ch"><div class="ct">Sotuv Ma'lumotlari</div></div>
+  <div style="padding:18px;">
+    <div class="fg"><div class="fg1"><label class="fl">Mijoz Nomi</label><input class="fi" id="ns-c" placeholder="Kompaniya yoki shaxs"></div><div class="fg1"><label class="fl">Sana</label><input class="fi" id="ns-d" type="date" value="2026-03-10"></div></div>
+    <div class="fg"><div class="fg1"><label class="fl">Mahsulot</label><select class="fsl" id="ns-p" onchange="updateSalePrice()">${DB.products.map(p=>`<option value="${p.id}" data-price="${p.price}" data-perkg="${p.pricePerKg?1:0}" data-qopkg="${p.qopKg||50}" data-stock="${pQoplar(p)}">${p.name} (${pQoplar(p)} qop / ${pKg(p)} kg)</option>`).join('')}</select></div><div class="fg1"><label class="fl">Miqdor (qop)</label><input class="fi" id="ns-q" type="number" placeholder="0" oninput="updateSalePrice()"></div></div>
+    <div class="fg"><div class="fg1"><label class="fl">Birlik Narxi</label><input class="fi" id="ns-pr" type="number" readonly style="color:var(--accent);font-weight:600;background:var(--accent-l);"></div><div class="fg1"><label class="fl">Jami Summa</label><input class="fi" id="ns-t" type="number" readonly style="color:var(--green);font-weight:700;background:var(--green-bg);font-size:15px;"></div></div>
+    <button class="btn btn-p" style="width:100%;justify-content:center;padding:13px;" onclick="processSale()">✓ Sotish va Nakladnoy Chiqarish</button>
+  </div></div>
+  <div class="inv-prev" id="inv-prev"></div>`;}
+function updateSalePrice(){
+  const sel=document.getElementById('ns-p');if(!sel)return;
+  const opt=sel.options[sel.selectedIndex];
+  const price=parseInt(opt?.dataset.price)||0;
+  const perKg=opt?.dataset.perkg==='1';
+  const qopKg=parseInt(opt?.dataset.qopkg)||50;
+  const q=parseInt(document.getElementById('ns-q')?.value)||0;
+  // Show price label
+  const lbl=document.getElementById('ns-pr-lbl');
+  if(lbl)lbl.textContent=perKg?`${price.toLocaleString()} UZS/kg`:`${price.toLocaleString()} UZS/qop`;
+  const total=perKg?price*q*qopKg:price*q;
+  if(document.getElementById('ns-pr'))document.getElementById('ns-pr').value=price;
+  if(document.getElementById('ns-t'))document.getElementById('ns-t').value=total;
+}
+function processSale(){
+  const c=document.getElementById('ns-c').value,pid=document.getElementById('ns-p').value;
+  const q=parseInt(document.getElementById('ns-q').value)||0,t=parseInt(document.getElementById('ns-t').value)||0;
+  if(!c||!q){showNotif('Maydonlarni to\'ldiring!','error');return;}
+  const p=DB.products.find(x=>x.id===pid);
+  const avail=pQoplar(p);
+  if(q>avail){showNotif(`Omborda faqat ${avail} qop bor!`,'error');return;}
+  p.stockKg=(p.stockKg||0)-q*(p.qopKg||50);
+  const id='INV'+String(DB.sales.length+1).padStart(3,'0');
+  DB.sales.unshift({id,client:c,product:pid,qty:q,total:t,date:'2026-03-10',status:'pending'});
+  const el=document.getElementById('inv-prev');el.className='inv-prev show';
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);"><div><div style="font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:3px;">NAKLADNOY</div><div style="font-size:20px;font-weight:800;color:var(--accent);">№ ${id}</div><div style="font-size:12px;color:var(--muted);">2026-03-10</div></div><div style="text-align:right;"><div style="font-weight:800;font-size:14px;">ЗАВОД ERP</div><div style="font-size:12px;color:var(--muted);">Avtomatik</div></div></div><div style="font-size:13px;margin-bottom:14px;"><strong>Mijoz:</strong> ${c}</div><table><thead><tr><th>#</th><th>Mahsulot</th><th>Miqdor</th><th>Narxi</th><th>Jami</th></tr></thead><tbody><tr><td>1</td><td style="font-weight:600;">${p.name}</td><td>${q} qop (${q*(p.qopKg||50)} kg)</td><td>${p.price.toLocaleString()} UZS/${p.pricePerKg?'kg':'qop'}</td><td style="font-weight:700;color:var(--green);">${t.toLocaleString()} UZS</td></tr></tbody></table><div style="margin-top:14px;padding-top:14px;border-top:2px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><button class="btn btn-s btn-sm" onclick="window.print()">🖨 Chop</button><div style="font-size:16px;font-weight:800;color:var(--green);">JAMI: ${t.toLocaleString()} UZS</div></div>`;
+  const newSale=DB.sales[0];
+  sbInsert('sales',{id:newSale.id,client:newSale.client,product_id:newSale.product,qty:newSale.qty,total:newSale.total,status:newSale.status,date:newSale.date});
+  sbUpdate('products',p.id,{stock_kg:p.stockKg});
+  saveDB();showNotif(`Nakladnoy ${id} yaratildi!`);
+}
+
+function renderStockView(){return`<div class="ph"><div><div class="pt">Ombor Qoldiqlari</div><div class="ps">Joriy holat</div></div></div>
+  <div class="card"><table><thead><tr><th>Mahsulot</th><th>Birlik</th><th>Qoldiq</th><th>Holat</th></tr></thead>
+  <tbody>${DB.products.map(p=>{const qop=pQoplar(p),kg=pKg(p);const cl=qop>50?'badge-green':qop>10?'badge-yellow':'badge-red';return`<tr><td style="font-weight:600;">${p.name}</td><td style="color:var(--muted);">${p.qopKg||'?'} kg/qop</td><td><span class="${'badge '+cl}">${qop} qop</span> <span style="color:var(--muted);font-size:11px;">(${kg.toLocaleString()} kg)</span></td><td><span class="${'badge '+cl}">${qop>50?'Yetarli':qop>10?'Kam qoldi':'Tugayapti'}</span></td></tr>`;}).join('')}</tbody></table></div>`;}
+
+// WORKER INPUT
+function renderWorkerInput(){
+  const isAdmin=currentRole==='admin';
+  return`
+  <div class="ph">
+    <div><div class="pt">Ishlab Chiqarish Kiritish</div><div class="ps">Har bir qop alohida — bugungi smena 2026-03-10</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+
+    <!-- LEFT: KIRITISH FORMASI -->
+    <div class="wcard">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1.5px;margin-bottom:12px;">📦 QOP KIRITISH</div>
+
+      ${isAdmin?`
+      <div style="background:var(--accent-l);border:1.5px solid var(--accent);border-radius:var(--rs);padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;">👤 Ishchi</div>
+        <select class="fsl" id="w-worker" style="width:100%;border-color:var(--accent);background:white;" onchange="renderWorkerLog()">
+          ${DB.workers.map(w=>`<option value="${w.id}">${w.name} — ${w.position}</option>`).join('')}
+        </select>
+      </div>`:''}
+
+      <div style="margin-bottom:12px;">
+        <label class="fl">Mahsulot</label>
+        <select class="fsl" id="w-prod" style="width:100%;" onchange="updateWPreview()">
+          ${DB.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+        </select>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="fl">Smena</label>
+        <select class="fsl" id="w-shift" style="width:100%;">
+          <option value="1">1-smena (06:00–14:00)</option>
+          <option value="2">2-smena (14:00–22:00)</option>
+          <option value="3">3-smena (22:00–06:00)</option>
+        </select>
+      </div>
+
+      <!-- TAROZI -->
+      <div class="wbox" style="margin-bottom:12px;">
+        <div style="font-size:10px;letter-spacing:2px;opacity:.7;margin-bottom:4px;">TAROZI (kg)</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div><span class="wv" id="w-weight" style="font-size:36px;">--.-</span><span class="wu">kg</span></div>
+          <button class="btn btn-s" style="flex:1;" onclick="simWeight()">⚖ Vaznni Olish</button>
+        </div>
+        <div style="margin-top:8px;">
+          <label class="fl" style="font-size:11px;">Yoki qo'lda kiriting (kg)</label>
+          <input class="fi" id="w-manual-kg" type="number" step="0.1" placeholder="masalan: 47.3" oninput="manualWeight(this.value)" style="margin-top:4px;">
+        </div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div id="w-preview" style="background:var(--green-bg);border:1.5px solid var(--green);border-radius:var(--rs);padding:10px 14px;margin-bottom:14px;font-size:13px;display:none;">
+        <div style="font-weight:700;color:var(--green);margin-bottom:2px;" id="w-prev-title">1 qop tayyor</div>
+        <div style="color:var(--muted);" id="w-prev-detail"></div>
+        <div style="font-weight:700;color:var(--orange);margin-top:4px;" id="w-prev-bonus"></div>
+      </div>
+
+      <!-- BARCODE -->
+      <input class="scan-in" id="scan-in" placeholder="📷 Barcode skanerlang..." maxlength="13" oninput="onScan(this.value)" style="margin-bottom:12px;">
+
+      <button class="btn btn-p" style="width:100%;justify-content:center;padding:14px;font-size:15px;" onclick="submitProd()" id="w-submit-btn" disabled>
+        ✓ Qopni Tasdiqlash
+      </button>
+    </div>
+
+    <!-- RIGHT: BUGUNGI LOG -->
+    <div>
+      <div id="w-log"></div>
+    </div>
+
+  </div>`;}
+
+function manualWeight(val){
+  const v=parseFloat(val)||0;
+  const el=document.getElementById('w-weight');
+  if(el){el.textContent=v>0?v.toFixed(1):'--.-';}
+  updateWPreview();
+}
+
+function updateWPreview(){
+  const pid=document.getElementById('w-prod')?.value;
+  const wt=parseFloat(document.getElementById('w-weight')?.textContent)||0;
+  const p=DB.products.find(x=>x.id===pid);
+  const btn=document.getElementById('w-submit-btn');
+  const prev=document.getElementById('w-preview');
+  if(!p||wt<=0){
+    if(btn) btn.disabled=true;
+    if(prev) prev.style.display='none';
+    return;
+  }
+  if(btn) btn.disabled=false;
+  if(prev){
+    prev.style.display='block';
+    document.getElementById('w-prev-title').textContent=`✓ 1 qop — ${p.name}`;
+    document.getElementById('w-prev-detail').textContent=`Vazn: ${wt} kg  ·  Mahsulot: ${p.name}`;
+    document.getElementById('w-prev-bonus').textContent=`Bonus: +${(p.ishbay||0).toLocaleString()} UZS`;
+  }
+}
+
+function renderWorkerLog(){
+  const el=document.getElementById('w-log');if(!el)return;
+  const wid=document.getElementById('w-worker')?.value||'W001';
+  const mp=DB.production.filter(p=>p.worker===wid&&p.date==='2026-03-10');
+  const totalQop=mp.length; // har biri 1 qop
+  const totalKg=mp.reduce((s,p)=>s+p.weight,0);
+  const totalBonus=mp.reduce((s,p)=>{const pr=DB.products.find(x=>x.id===p.product);return s+(pr?.ishbay||0);},0);
+  const w=DB.workers.find(x=>x.id===wid);
+  el.innerHTML=`
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ct">Bugungi Yozuvlar${w?' — '+w.name:''}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Har bir qator = 1 ta qop</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-blue">${totalQop} qop</span>
+          <span class="badge badge-green">${totalKg.toFixed(1)} kg</span>
+          <span class="badge badge-orange">+${totalBonus.toLocaleString()} UZS</span>
+        </div>
+      </div>
+      <table><thead><tr>
+        <th>#</th><th>Vaqt</th><th>Mahsulot</th><th>Vazn (kg)</th><th>Smena</th><th>Bonus</th><th class="no-print"></th>
+      </tr></thead>
+      <tbody>${!mp.length?
+        `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px;">Hali kiritilmagan</td></tr>`:
+        mp.map((p,i)=>{
+          const pr=DB.products.find(x=>x.id===p.product);
+          const bonus=pr?.ishbay||0;
+          const smCl=p.shift==='1'?'badge-green':p.shift==='2'?'badge-orange':'badge-purple';
+          return`<tr>
+            <td style="color:var(--muted);font-size:12px;">${mp.length-i}</td>
+            <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${p.time||'—'}</td>
+            <td style="font-weight:600;">${pr?.name||p.product}</td>
+            <td><span style="font-family:var(--mono);font-weight:700;color:var(--accent);">${p.weight.toFixed(1)}</span> kg</td>
+            <td><span class="badge ${smCl}">S${p.shift}</span></td>
+            <td style="font-weight:700;color:var(--green);">+${bonus.toLocaleString()}</td>
+            <td class="no-print">
+              <button class="btn btn-del btn-sm" onclick="delProdEntry('${p.id}')" title="O'chirish">✕</button>
+            </td>
+          </tr>`;
+        }).join('')
+      }</tbody></table>
+    </div>`;
+}
+
+function delProdEntry(id){
+  const p=DB.production.find(x=>x.id===id);
+  if(p){const pr=DB.products.find(x=>x.id===p.product);if(pr)pr.stockKg=Math.max(0,(pr.stockKg||0)-p.weight);}
+  DB.production=DB.production.filter(x=>x.id!==id);
+  renderWorkerLog();
+  showNotif('Yozuv o\'chrildi!');
+}
+
+function simWeight(){
+  const w=(Math.random()*25+35).toFixed(1); // 35–60 kg oralig'ida
+  document.getElementById('w-weight').textContent=w;
+  const mi=document.getElementById('w-manual-kg');if(mi)mi.value=w;
+  updateWPreview();
+  showNotif(`Tarozi: ${w} kg`);
+}
+
+function onScan(v){
+  if(v.length>=10){
+    const p=DB.products.find(x=>x.barcode===v);
+    if(p){document.getElementById('w-prod').value=p.id;updateWPreview();showNotif(`Aniqlandi: ${p.name}`);}
+    else showNotif('Barcode topilmadi!','error');
+  }
+}
+
+function submitProd(){
+  const pid=document.getElementById('w-prod').value;
+  const wt=parseFloat(document.getElementById('w-weight').textContent)||0;
+  const shift=document.getElementById('w-shift')?.value||'1';
+  const wid=document.getElementById('w-worker')?.value||'W001';
+  if(wt<=0){showNotif('Avval vaznni oling!','error');return;}
+  const p=DB.products.find(x=>x.id===pid);
+  // Har bir qop alohida yozuv, qty=1 doim
+  p.stockKg=(p.stockKg||0)+wt;
+  const now=new Date();
+  const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  DB.production.unshift({
+    id:'PR'+String(DB.production.length+1).padStart(3,'0'),
+    worker:wid, product:pid,
+    qty:1,        // 1 qop = 1 yozuv
+    weight:wt,
+    date:'2026-03-10',
+    time, shift
+  });
+  // Reset
+  document.getElementById('w-weight').textContent='--.-';
+  const mi=document.getElementById('w-manual-kg');if(mi)mi.value='';
+  const btn=document.getElementById('w-submit-btn');if(btn)btn.disabled=true;
+  const prev=document.getElementById('w-preview');if(prev)prev.style.display='none';
+  renderWorkerLog();
+  showNotif(`✓ 1 qop ${p.name} — ${wt} kg kiritildi!`);
+}
+
+function renderWorkerStat(){
+  const mp=DB.production.filter(p=>p.worker==='W001');
+  const tq=mp.reduce((s,p)=>s+p.qty,0);
+  const dq=mp.filter(p=>p.date==='2026-03-10').reduce((s,p)=>s+p.qty,0);
+  const b=Math.round(mp.reduce((s,p)=>{const pr=DB.products.find(x=>x.id===p.product);return s+(pr?.ishbay||0);},0));
+  const w=DB.workers.find(x=>x.id==='W001');
+  return`
+  <div class="ph"><div><div class="pt">Mening Statistikam</div><div class="ps">${w?.name} — Mart 2026</div></div></div>
+  <div class="sg"><div class="sc"><div class="si bl">📅</div><div class="sl">Bugungi</div><div class="sv">${dq}<span class="su">dona</span></div></div><div class="sc"><div class="si gr">📈</div><div class="sl">Bu Oylik</div><div class="sv">${tq}<span class="su">dona</span></div></div><div class="sc"><div class="si or">🎁</div><div class="sl">Ishbay Bonus</div><div class="sv">${(b/1000).toFixed(0)}<span class="su">K UZS</span></div></div><div class="sc"><div class="si pu">💰</div><div class="sl">Jami Oylik</div><div class="sv">${((w?.salary+b)/1000000).toFixed(2)}<span class="su">mln</span></div></div></div>
+  <div class="card"><table><thead><tr><th>Sana</th><th>Mahsulot</th><th>Miqdor</th><th>Vazn</th><th>Ishbay</th><th>Bonus</th></tr></thead>
+  <tbody>${mp.map(p=>{const pr=DB.products.find(x=>x.id===p.product);const ib=pr?.ishbay||0;return`<tr><td style="color:var(--muted);">${p.date}</td><td style="font-weight:600;">${pr?.name||p.product}</td><td><span class="badge badge-green">1 qop</span></td><td style="font-family:var(--mono);font-weight:700;color:var(--accent);">${p.weight.toFixed(1)} kg</td><td style="color:var(--orange);">${ib.toLocaleString()} UZS/qop</td><td style="font-weight:700;color:var(--green);">+${ib.toLocaleString()} UZS</td></tr>`;}).join('')}</tbody></table></div>`;
+}
+
+// PRINT INVOICE
+function printInv(id){const s=DB.sales.find(x=>x.id===id),p=DB.products.find(x=>x.id===s.product),w=window.open('','_blank','width=680,height=580');w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nakladnoy ${id}</title><style>body{font-family:system-ui,sans-serif;padding:36px;color:#000;max-width:580px;margin:0 auto;}h1{font-size:20px;margin-bottom:4px;}.meta{color:#666;font-size:12px;margin-bottom:20px;}.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px;}table{width:100%;border-collapse:collapse;margin-top:18px;}th,td{border:1px solid #e0e0e0;padding:9px 12px;text-align:left;font-size:13px;}th{background:#f8f8f8;font-weight:700;}.total{font-size:17px;font-weight:800;text-align:right;margin-top:18px;color:#16a34a;}.footer{margin-top:36px;display:flex;justify-content:space-between;font-size:12px;color:#666;}@media print{button{display:none}}</style></head><body><div style="display:flex;justify-content:space-between;margin-bottom:18px;"><div><h1>Nakladnoy № ${id}</h1><div class="meta">Sana: ${s.date} · ${s.status==='paid'?'✅ TO\'LANGAN':'⏳ KUTMOQDA'}</div></div><div style="text-align:right;font-size:12px;color:#666;"><strong style="font-size:14px;color:#000;">ЗАВОД ERP</strong><br>Ishlab chiqarish tizimi</div></div><div class="row"><span><strong>Mijoz:</strong></span><span>${s.client}</span></div><table><thead><tr><th>#</th><th>Mahsulot</th><th>Birlik</th><th>Miqdor</th><th>Narxi</th><th>Jami</th></tr></thead><tbody><tr><td>1</td><td>${p?.name||s.product}</td><td>${p?.unit||'-'}</td><td>${s.qty}</td><td>${p?.price?.toLocaleString()||0} UZS</td><td><strong>${s.total.toLocaleString()} UZS</strong></td></tr></tbody></table><div class="total">JAMI: ${s.total.toLocaleString()} UZS</div><div class="footer"><span>Imzo: _____________</span><span>Mijoz imzosi: _____________</span></div><br><button onclick="window.print()" style="padding:10px 24px;background:#2563eb;color:white;border:none;cursor:pointer;font-size:13px;font-weight:700;border-radius:6px;">🖨 Chop Etish</button></body></html>`);w.document.close();}
+
+// CSV EXPORT
+function exportCSV(tid,fn){const tb=document.getElementById(tid);if(!tb){showNotif('Jadval topilmadi!','error');return;}const t=tb.closest('table'),h=Array.from(t.querySelectorAll('th')).filter(x=>!x.classList.contains('no-print')).map(x=>x.textContent.trim()),r=Array.from(tb.querySelectorAll('tr')).map(tr=>Array.from(tr.querySelectorAll('td')).filter(x=>!x.classList.contains('no-print')).map(x=>'"'+x.textContent.trim().replace(/"/g,'""')+'"'));const csv=[h.join(','),...r.map(x=>x.join(','))].join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=fn+'_'+new Date().toISOString().slice(0,10)+'.csv';a.click();showNotif(`${fn}.csv yuklab olindi!`);}
+
+
+// ═══════════════════════════════════════════════════════
+// LOCALSTORAGE — save/load DB
+// ═══════════════════════════════════════════════════════
+function saveDB(){
+  try{localStorage.setItem('zavod_db',JSON.stringify(DB));}catch(e){}
+}
+function loadDB(){
+  try{
+    const raw=localStorage.getItem('zavod_db');
+    if(raw){const saved=JSON.parse(raw);Object.assign(DB,saved);return true;}
+  }catch(e){}
+  return false;
+}
+function clearDB(){
+  if(!confirm("Barcha ma'lumotlarni o'chirib tashlash?"))return;
+  localStorage.removeItem('zavod_db');
+  location.reload();
+}
+
+// Auto-save: wrap DB mutations
+const _origPush=Array.prototype.push;
+function dbChanged(){setTimeout(saveDB,100);}
+
+// ═══════════════════════════════════════════════════════
+// DARK MODE
+// ═══════════════════════════════════════════════════════
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  const isDark=document.body.classList.contains('dark');
+  localStorage.setItem('zavod_dark',isDark?'1':'0');
+  document.getElementById('dm-btn').textContent=isDark?'☀':'🌙';
+}
+function loadTheme(){
+  if(localStorage.getItem('zavod_dark')==='1'){
+    document.body.classList.add('dark');
+    const btn=document.getElementById('dm-btn');
+    if(btn)btn.textContent='☀';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS PAGE
+// ═══════════════════════════════════════════════════════
+function renderSettings(){
+  const u=currentUser;
+  return`
+  <div class="ph"><div><div class="pt">⚙ Sozlamalar</div><div class="ps">Tizim va foydalanuvchi sozlamalari</div></div></div>
+
+  <div class="crow">
+    <div class="card" style="padding:24px;">
+      <div class="ctit" style="margin-bottom:18px;">👤 Parol O'zgartirish</div>
+      <div style="margin-bottom:14px;">
+        <label class="fl">Login</label>
+        <input class="fi" value="${u?.login||''}" readonly style="background:var(--surface2);color:var(--muted);">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="fl">Joriy Parol</label>
+        <input class="fi" type="password" id="old-pass" placeholder="Joriy parol">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="fl">Yangi Parol</label>
+        <input class="fi" type="password" id="new-pass" placeholder="Yangi parol (kamida 4 ta)">
+      </div>
+      <div style="margin-bottom:18px;">
+        <label class="fl">Yangi Parolni Tasdiqlang</label>
+        <input class="fi" type="password" id="new-pass2" placeholder="Qayta kiriting">
+      </div>
+      <button class="btn btn-p" onclick="changePass()">🔒 Parolni O'zgartirish</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:24px;">
+        <div class="ctit" style="margin-bottom:16px;">🎨 Ko'rinish</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div><div style="font-weight:600;">Qorong'u Tema</div><div style="font-size:12px;color:var(--muted);">Dark mode yoqish</div></div>
+          <label style="position:relative;width:48px;height:26px;cursor:pointer;">
+            <input type="checkbox" id="dm-toggle" ${document.body.classList.contains('dark')?'checked':''} onchange="toggleDark()" style="opacity:0;width:0;height:0;">
+            <span style="position:absolute;inset:0;background:${document.body.classList.contains('dark')?'var(--accent)':'var(--border)'};border-radius:26px;transition:.3s;">
+              <span style="position:absolute;top:3px;left:${document.body.classList.contains('dark')?'24px':'3px'};width:20px;height:20px;background:white;border-radius:50%;transition:.3s;box-shadow:0 2px 4px rgba(0,0,0,.2);"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <div class="ctit" style="margin-bottom:16px;">💾 Ma'lumotlar</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Barcha ma'lumotlar brauzerda saqlanadi. Export qilib zaxira oling.</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-s" onclick="exportAllData()">📤 JSON Export (Zaxira)</button>
+          <button class="btn btn-s" onclick="document.getElementById('import-file').click()">📥 JSON Import</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+          <button class="btn btn-del" onclick="clearDB()">🗑 Barcha Ma'lumotlarni O'chirish</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <div class="ctit" style="margin-bottom:12px;">ℹ Tizim Haqida</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.8;">
+          <div>Versiya: <b style="color:var(--accent);">v3.0</b></div>
+          <div>Ishchilar: <b>${DB.workers.length}</b></div>
+          <div>Mahsulotlar: <b>${DB.products.length}</b></div>
+          <div>Jurnallar: <b>${DB.production.length}</b> ta</div>
+          <div>Sotuvlar: <b>${DB.sales.length}</b> ta</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function changePass(){
+  const old=document.getElementById('old-pass').value;
+  const n1=document.getElementById('new-pass').value;
+  const n2=document.getElementById('new-pass2').value;
+  const login=currentUser?.login;
+  if(!login){showNotif('Foydalanuvchi topilmadi!','error');return;}
+  if(USERS[login].pass!==old){showNotif('Joriy parol noto\'g\'ri!','error');return;}
+  if(n1.length<4){showNotif('Parol kamida 4 ta belgi bo\'lishi kerak!','error');return;}
+  if(n1!==n2){showNotif('Parollar mos kelmadi!','error');return;}
+  USERS[login].pass=n1;
+  // Save to localStorage
+  const passes=JSON.parse(localStorage.getItem('zavod_passes')||'{}');
+  passes[login]=n1;
+  localStorage.setItem('zavod_passes',JSON.stringify(passes));
+  showNotif('Parol muvaffaqiyatli o\'zgartirildi! ✓');
+  document.getElementById('old-pass').value='';
+  document.getElementById('new-pass').value='';
+  document.getElementById('new-pass2').value='';
+}
+
+function exportAllData(){
+  const d=JSON.stringify({DB,USERS,exported:new Date().toISOString()},null,2);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));
+  a.download='zavod_erp_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();showNotif('Zaxira yuklab olindi!');
+}
+
+function importData(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.DB){Object.assign(DB,d.DB);saveDB();navigate('dashboard');showNotif('Ma\'lumotlar yuklandi!');}
+      else{showNotif('Fayl formati noto\'g\'ri!','error');}
+    }catch{showNotif('Xato yuz berdi!','error');}
+  };
+  r.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════════════
+// FINANCE — Moliya (xarajat, foyda/zarar)
+// ═══════════════════════════════════════════════════════
+if(!DB.expenses) DB.expenses=[
+  {id:'EX001',category:'xomashyo',desc:'Temir xom ashyo',amount:15000000,date:'2026-03-01'},
+  {id:'EX002',category:'elektr',desc:'Elektr energiya',amount:3200000,date:'2026-03-01'},
+  {id:'EX003',category:'ijara',desc:'Bino ijarasi',amount:5000000,date:'2026-03-01'},
+  {id:'EX004',category:'transport',desc:'Yuk mashinasi yoqilgi',amount:1800000,date:'2026-03-08'},
+  {id:'EX005',category:'xomashyo',desc:'Quvur xom ashyo',amount:8500000,date:'2026-03-10'},
+];
+
+const EX_CATS={xomashyo:'🧱 Xom Ashyo',elektr:'⚡ Elektr',ijara:'🏢 Ijara',transport:'🚛 Transport',boshqa:'📦 Boshqa'};
+
+function renderFinance(){
+  const totalSales=DB.sales.filter(s=>s.status==='paid').reduce((s,x)=>s+x.total,0);
+  const totalSalaries=DB.workers.reduce((s,w)=>{
+    const bonus=DB.production.filter(p=>p.worker===w.id).reduce((ss,p)=>{const pr=DB.products.find(x=>x.id===p.product);return ss+p.qty*(pr?.ishbay||0);},0);
+    return s+w.salary+bonus;
+  },0);
+  const totalExpenses=DB.expenses.reduce((s,e)=>s+e.amount,0);
+  const totalCost=totalSalaries+totalExpenses;
+  const profit=totalSales-totalCost;
+  const margin=totalSales>0?Math.round(profit/totalSales*100):0;
+
+  // By category
+  const byCat={};
+  DB.expenses.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+e.amount;});
+
+  return`
+  <div class="ph">
+    <div><div class="pt">💸 Moliya</div><div class="ps">Mart 2026 — Foyda/Zarar hisobi</div></div>
+    <div class="pa"><button class="btn btn-p" onclick="addExpense()">+ Xarajat Qo'shish</button></div>
+  </div>
+
+  <div class="sg" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+    <div class="sc"><div class="si gr">💰</div><div class="sl">Tushum (to'langan)</div><div class="sv">${(totalSales/1000000).toFixed(2)}<span class="su">mln</span></div><div class="str up">↑ Sotuvlar</div></div>
+    <div class="sc"><div class="si re">💸</div><div class="sl">Jami Xarajat</div><div class="sv">${(totalCost/1000000).toFixed(2)}<span class="su">mln</span></div><div class="str down">Oylik + xarajatlar</div></div>
+    <div class="sc" style="border-left:3px solid ${profit>=0?'var(--green)':'var(--red)'}"><div class="si ${profit>=0?'gr':'re'}">${profit>=0?'📈':'📉'}</div><div class="sl">Sof Foyda</div><div class="sv" style="color:${profit>=0?'var(--green)':'var(--red)'};">${(profit/1000000).toFixed(2)}<span class="su">mln</span></div><div class="str ${profit>=0?'up':'down'}">${margin}% marja</div></div>
+    <div class="sc"><div class="si or">👷</div><div class="sl">Oyliklar</div><div class="sv">${(totalSalaries/1000000).toFixed(2)}<span class="su">mln</span></div><div class="str neutral">Bonus bilan</div></div>
+  </div>
+
+  <div class="crow" style="margin-bottom:20px;">
+    <div class="card" style="padding:20px;">
+      <div class="ctit" style="margin-bottom:16px;">📊 Xarajat taqsimoti</div>
+      ${Object.entries(byCat).map(([cat,amt])=>{
+        const pct=Math.round(amt/totalCost*100);
+        return`<div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;">
+            <span>${EX_CATS[cat]||cat}</span>
+            <span style="font-weight:700;">${(amt/1000000).toFixed(2)} mln <span style="color:var(--muted);">(${pct}%)</span></span>
+          </div>
+          <div style="background:var(--border);border-radius:20px;height:8px;">
+            <div style="background:linear-gradient(90deg,var(--accent),#60a5fa);width:${pct}%;height:8px;border-radius:20px;"></div>
+          </div>
+        </div>`;
+      }).join('')}
+      <div style="margin-top:16px;padding-top:16px;border-top:2px solid var(--border);display:flex;justify-content:space-between;font-size:13px;">
+        <span style="font-weight:700;">+ Oyliklar</span>
+        <span style="font-weight:700;color:var(--orange);">${(totalSalaries/1000000).toFixed(2)} mln</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:20px;">
+      <div class="ctit" style="margin-bottom:16px;">📉 Foyda / Zarar Tahlili</div>
+      ${[
+        {l:'Umumiy tushum',v:totalSales,c:'var(--green)',i:'➕'},
+        {l:'Oyliklar (bonus bilan)',v:-totalSalaries,c:'var(--red)',i:'➖'},
+        {l:'Xarajatlar',v:-totalExpenses,c:'var(--red)',i:'➖'},
+      ].map(x=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;">
+        <span>${x.i} ${x.l}</span>
+        <span style="font-weight:700;color:${x.c};">${x.v>=0?'+':''}${(x.v/1000000).toFixed(2)} mln</span>
+      </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:14px 0;font-size:15px;font-weight:800;margin-top:4px;">
+        <span>= Sof Foyda</span>
+        <span style="color:${profit>=0?'var(--green)':'var(--red)'};">${profit>=0?'+':''}${(profit/1000000).toFixed(2)} mln UZS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div class="ct">Xarajatlar Jurnali</div></div>
+    <table><thead><tr><th>ID</th><th>Kategoriya</th><th>Ta'rif</th><th>Miqdor</th><th>Sana</th><th class="no-print">Amal</th></tr></thead>
+    <tbody>${DB.expenses.map(e=>`<tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${e.id}</td>
+      <td><span class="badge badge-orange">${EX_CATS[e.category]||e.category}</span></td>
+      <td style="font-weight:600;">${e.desc}</td>
+      <td style="font-weight:700;color:var(--red);">-${e.amount.toLocaleString()} UZS</td>
+      <td style="color:var(--muted);font-size:12px;">${e.date}</td>
+      <td class="no-print"><button class="btn btn-del btn-sm" onclick="delExpense('${e.id}')">🗑</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function addExpense(){
+  document.getElementById('mb').innerHTML=`
+  <div class="mtitle">💸 Xarajat Qo'shish</div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Kategoriya</label>
+      <select class="fsl" id="ex-cat">
+        ${Object.entries(EX_CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+      </select>
+    </div>
+    <div class="fg1"><label class="fl">Sana</label><input class="fi" type="date" id="ex-date" value="2026-03-10"></div>
+  </div>
+  <div style="margin-bottom:14px;"><label class="fl">Ta'rif</label><input class="fi" id="ex-desc" placeholder="Xarajat nima uchun?"></div>
+  <div style="margin-bottom:14px;"><label class="fl">Miqdor (UZS)</label><input class="fi" type="number" id="ex-amt" placeholder="0"></div>
+  <div class="mfoot"><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-p" onclick="saveExpense()">Saqlash →</button></div>`;
+  openModal();
+}
+
+function saveExpense(){
+  const desc=document.getElementById('ex-desc').value;
+  const amt=parseInt(document.getElementById('ex-amt').value)||0;
+  if(!desc||!amt){showNotif('To\'ldiring!','error');return;}
+  DB.expenses.push({
+    id:'EX'+String(DB.expenses.length+1).padStart(3,'0'),
+    category:document.getElementById('ex-cat').value,
+    desc,amount:amt,
+    date:document.getElementById('ex-date').value
+  });
+  const ne=DB.expenses[DB.expenses.length-1];
+  sbInsert('expenses',{id:ne.id,category:ne.category,description:ne.desc,amount:ne.amount,date:ne.date});
+  saveDB();closeModal();navigate('finance');showNotif('Xarajat qo\'shildi!');
+}
+
+function delExpense(id){
+  if(!confirm('O\'chirishni tasdiqlaysizmi?'))return;
+  DB.expenses=DB.expenses.filter(e=>e.id!==id);
+  sbDelete('expenses',id);
+  saveDB();navigate('finance');showNotif('O\'chirildi!');
+}
+
+// ═══════════════════════════════════════════════════════
+// ATTENDANCE — Davomat & Jarima
+// ═══════════════════════════════════════════════════════
+if(!DB.attendance) DB.attendance=[
+  {id:'AT001',worker:'W001',date:'2026-03-10',status:'present',note:''},
+  {id:'AT002',worker:'W002',date:'2026-03-10',status:'present',note:''},
+  {id:'AT003',worker:'W003',date:'2026-03-10',status:'present',note:''},
+  {id:'AT004',worker:'W004',date:'2026-03-10',status:'absent',note:'Kasallik'},
+  {id:'AT005',worker:'W001',date:'2026-03-09',status:'present',note:''},
+  {id:'AT006',worker:'W002',date:'2026-03-09',status:'late',note:'30 daqiqa kech'},
+  {id:'AT007',worker:'W003',date:'2026-03-09',status:'present',note:''},
+  {id:'AT008',worker:'W004',date:'2026-03-09',status:'absent',note:'Ta\'til'},
+];
+if(!DB.fines) DB.fines=[
+  {id:'FN001',worker:'W002',amount:50000,reason:'Kechikish (30 daq)',date:'2026-03-09'},
+  {id:'FN002',worker:'W004',amount:100000,reason:'Sababsiz kelmadi',date:'2026-03-08'},
+];
+
+const AT_STATUS={present:{l:'Keldi',cl:'badge-green',ic:'✅'},late:{l:'Kech keldi',cl:'badge-yellow',ic:'⏰'},absent:{l:'Kelmadi',cl:'badge-red',ic:'❌'},leave:{l:"Ta'tilda",cl:'badge-blue',ic:'🏖'}};
+
+function renderAttendance(){
+  const today='2026-03-10';
+  const todayAt=DB.attendance.filter(a=>a.date===today);
+  const present=todayAt.filter(a=>a.status==='present').length;
+  const late=todayAt.filter(a=>a.status==='late').length;
+  const absent=todayAt.filter(a=>a.status==='absent').length;
+  const totalFines=DB.fines.reduce((s,f)=>s+f.amount,0);
+
+  return`
+  <div class="ph">
+    <div><div class="pt">📅 Davomat & Jarima</div><div class="ps">Mart 2026</div></div>
+    <div class="pa">
+      <button class="btn btn-s" onclick="navigate('attendance')">🔄 Yangilash</button>
+      <button class="btn btn-p" onclick="addFine()">+ Jarima Qo'shish</button>
+    </div>
+  </div>
+
+  <div class="sg" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+    <div class="sc"><div class="si gr">✅</div><div class="sl">Bugun keldi</div><div class="sv">${present}<span class="su">kishi</span></div></div>
+    <div class="sc"><div class="si ye">⏰</div><div class="sl">Kech keldi</div><div class="sv">${late}<span class="su">kishi</span></div></div>
+    <div class="sc"><div class="si re">❌</div><div class="sl">Kelmadi</div><div class="sv">${absent}<span class="su">kishi</span></div></div>
+    <div class="sc"><div class="si or">💸</div><div class="sl">Oylik Jarimalar</div><div class="sv">${(totalFines/1000).toFixed(0)}<span class="su">K UZS</span></div></div>
+  </div>
+
+  <div class="crow" style="margin-bottom:20px;">
+    <div class="card" style="padding:20px;">
+      <div class="ctit" style="margin-bottom:14px;">📋 Bugungi Davomat — ${today}</div>
+      <table><thead><tr><th>Ishchi</th><th>Lavozim</th><th>Holat</th><th>Izoh</th><th>Belgilash</th></tr></thead>
+      <tbody>${DB.workers.map(w=>{
+        const at=DB.attendance.find(a=>a.worker===w.id&&a.date===today);
+        const st=at?.status||'absent';
+        const cfg=AT_STATUS[st];
+        return`<tr>
+          <td style="font-weight:600;">${w.name}</td>
+          <td style="color:var(--muted);font-size:12px;">${w.position}</td>
+          <td><span class="badge ${cfg.cl}">${cfg.ic} ${cfg.l}</span></td>
+          <td style="color:var(--muted);font-size:12px;">${at?.note||'—'}</td>
+          <td>
+            <select class="fsel" style="padding:4px 8px;font-size:12px;" onchange="markAttendance('${w.id}','${today}',this.value)">
+              ${Object.entries(AT_STATUS).map(([k,v])=>`<option value="${k}" ${st===k?'selected':''}>${v.ic} ${v.l}</option>`).join('')}
+            </select>
+          </td>
+        </tr>`;
+      }).join('')}</tbody></table>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:20px;">
+        <div class="ctit" style="margin-bottom:14px;">💸 Jarimalar</div>
+        ${DB.fines.length?DB.fines.map(f=>{
+          const w=DB.workers.find(x=>x.id===f.worker);
+          return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-weight:600;font-size:13px;">${w?.name||f.worker}</div>
+              <div style="font-size:11px;color:var(--muted);">${f.date} · ${f.reason}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-weight:700;color:var(--red);">-${f.amount.toLocaleString()}</span>
+              <button class="btn btn-del btn-sm" onclick="delFine('${f.id}')">🗑</button>
+            </div>
+          </div>`;
+        }).join(''):`<div style="color:var(--muted);font-size:13px;">Jarima mavjud emas</div>`}
+      </div>
+
+      <div class="card" style="padding:20px;">
+        <div class="ctit" style="margin-bottom:14px;">📊 Oylik Davomat Xisoboti</div>
+        ${DB.workers.map(w=>{
+          const wAt=DB.attendance.filter(a=>a.worker===w.id);
+          const pr=wAt.filter(a=>a.status==='present').length;
+          const lt=wAt.filter(a=>a.status==='late').length;
+          const ab=wAt.filter(a=>a.status==='absent').length;
+          const wFines=DB.fines.filter(f=>f.worker===w.id).reduce((s,f)=>s+f.amount,0);
+          return`<div style="padding:10px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-weight:600;font-size:13px;">${w.name}</span>
+              ${wFines>0?`<span style="color:var(--red);font-size:12px;font-weight:700;">-${wFines.toLocaleString()}</span>`:'<span style="color:var(--green);font-size:12px;">✓ Jarima yo\'q</span>'}
+            </div>
+            <div style="font-size:11px;color:var(--muted);">✅ ${pr} kun · ⏰ ${lt} kun · ❌ ${ab} kun</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function markAttendance(wid, date, status){
+  const existing=DB.attendance.find(a=>a.worker===wid&&a.date===date);
+  if(existing){existing.status=status;}
+  else{DB.attendance.push({id:'AT'+String(DB.attendance.length+1).padStart(3,'0'),worker:wid,date,status,note:''});}
+  sbUpsert('attendance',{id:existing?.id||'AT'+(DB.attendance.length).toString().padStart(3,'0'),worker_id:wid,date,status,note:''});
+  saveDB();showNotif(`Davomat belgilandi: ${AT_STATUS[status]?.l}`);
+}
+
+function addFine(){
+  document.getElementById('mb').innerHTML=`
+  <div class="mtitle">💸 Jarima Qo'shish</div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Ishchi</label>
+      <select class="fsl" id="fn-w">${DB.workers.map(w=>`<option value="${w.id}">${w.name}</option>`).join('')}</select>
+    </div>
+    <div class="fg1"><label class="fl">Sana</label><input class="fi" type="date" id="fn-date" value="2026-03-10"></div>
+  </div>
+  <div style="margin-bottom:14px;"><label class="fl">Sabab</label><input class="fi" id="fn-reason" placeholder="Kechikish, sababsiz yo'qlik..."></div>
+  <div style="margin-bottom:14px;"><label class="fl">Miqdor (UZS)</label><input class="fi" type="number" id="fn-amt" placeholder="50000"></div>
+  <div class="mfoot"><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-del" onclick="saveFine()">Jarima Yozish →</button></div>`;
+  openModal();
+}
+
+function saveFine(){
+  const wid=document.getElementById('fn-w').value;
+  const amt=parseInt(document.getElementById('fn-amt').value)||0;
+  const reason=document.getElementById('fn-reason').value;
+  if(!reason||!amt){showNotif('To\'ldiring!','error');return;}
+  DB.fines.push({id:'FN'+String(DB.fines.length+1).padStart(3,'0'),worker:wid,amount:amt,reason,date:document.getElementById('fn-date').value});
+  const nf=DB.fines[DB.fines.length-1];
+  sbInsert('fines',{id:nf.id,worker_id:nf.worker,amount:nf.amount,reason:nf.reason,date:nf.date});
+  saveDB();closeModal();navigate('attendance');showNotif('Jarima yozildi!');
+}
+
+function delFine(id){
+  if(!confirm('Jarimani o\'chirishni tasdiqlaysizmi?'))return;
+  DB.fines=DB.fines.filter(f=>f.id!==id);
+  sbDelete('fines',id);
+  saveDB();navigate('attendance');showNotif('Jarima o\'chirildi!');
+}
+
+// ═══════════════════════════════════════════════════════
+// CLIENTS / CRM
+// ═══════════════════════════════════════════════════════
+if(!DB.clients) DB.clients=[
+  {id:'C001',name:'Toshkent Qurilish',phone:'+998901234567',address:'Toshkent sh.',type:'doimiy',debt:0,note:'Ishonchli mijoz'},
+  {id:'C002',name:'Andijon Metal',phone:'+998901234568',address:'Andijon sh.',type:'doimiy',debt:0,note:''},
+  {id:'C003',name:'Samarkand Zavod',phone:'+998901234569',address:'Samarkand sh.',type:'yangi',debt:1800000,note:'INV003 kutilmoqda'},
+  {id:'C004',name:'Navoiy Sanoat',phone:'+998901234570',address:'Navoiy sh.',type:'doimiy',debt:0,note:''},
+];
+
+function renderClients(){
+  const totalDebt=DB.clients.reduce((s,c)=>s+c.debt,0);
+  const withDebt=DB.clients.filter(c=>c.debt>0).length;
+
+  return`
+  <div class="ph">
+    <div><div class="pt">👥 Mijozlar Bazasi (CRM)</div><div class="ps">${DB.clients.length} ta mijoz</div></div>
+    <div class="pa">
+      <button class="btn btn-s" onclick="exportCSV('cli-tb','mijozlar')">📊 Export</button>
+      <button class="btn btn-p" onclick="addClient()">+ Yangi Mijoz</button>
+    </div>
+  </div>
+
+  <div class="sg" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+    <div class="sc"><div class="si bl">👥</div><div class="sl">Jami Mijozlar</div><div class="sv">${DB.clients.length}<span class="su">ta</span></div></div>
+    <div class="sc"><div class="si gr">✅</div><div class="sl">Doimiy</div><div class="sv">${DB.clients.filter(c=>c.type==='doimiy').length}<span class="su">ta</span></div></div>
+    <div class="sc"><div class="si re">💳</div><div class="sl">Qarzdorlar</div><div class="sv">${withDebt}<span class="su">ta</span></div></div>
+    <div class="sc"><div class="si or">💸</div><div class="sl">Jami Qarz</div><div class="sv">${(totalDebt/1000000).toFixed(2)}<span class="su">mln</span></div></div>
+  </div>
+
+  <div class="sbar">
+    <div class="sw">${ICO}<input class="si2" id="cli-s" placeholder="Ism yoki telefon..." oninput="fClients()"></div>
+    <select class="fsel" id="cli-f" onchange="fClients()">
+      <option value="">Barcha mijozlar</option>
+      <option value="doimiy">✅ Doimiy</option>
+      <option value="yangi">🆕 Yangi</option>
+      <option value="debt">💳 Qarzdor</option>
+    </select>
+    <span class="rc" id="cli-r"></span>
+  </div>
+
+  <div class="card"><table><thead><tr>
+    <th>ID</th><th>Nomi</th><th>Telefon</th><th>Manzil</th><th>Turi</th><th>Qarz</th><th>Sotuvlar</th><th>Izoh</th>
+    <th class="no-print">Amal</th>
+  </tr></thead>
+  <tbody id="cli-tb">${clientRows()}</tbody></table></div>`;
+}
+
+function clientRows(l){
+  const a=l||DB.clients;
+  if(!a.length)return`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">Topilmadi</td></tr>`;
+  return a.map(c=>{
+    const sales=DB.sales.filter(s=>s.client===c.name);
+    const totalSales=sales.reduce((s,x)=>s+x.total,0);
+    return`<tr>
+      <td><span class="id-tag">${c.id}</span></td>
+      <td style="font-weight:600;">${c.name}</td>
+      <td style="font-family:var(--mono);font-size:12px;">${c.phone||'—'}</td>
+      <td style="color:var(--muted);font-size:12px;">${c.address||'—'}</td>
+      <td><span class="badge ${c.type==='doimiy'?'badge-green':'badge-blue'}">${c.type==='doimiy'?'✅ Doimiy':'🆕 Yangi'}</span></td>
+      <td style="font-weight:700;color:${c.debt>0?'var(--red)':'var(--green)'};">${c.debt>0?'-'+c.debt.toLocaleString()+' UZS':'✓ Yo\'q'}</td>
+      <td style="color:var(--muted);font-size:12px;">${sales.length} ta · ${(totalSales/1000000).toFixed(2)} mln</td>
+      <td style="color:var(--muted);font-size:12px;">${c.note||'—'}</td>
+      <td class="no-print" style="display:flex;gap:4px;">
+        <button class="btn btn-s btn-sm" onclick="editClient('${c.id}')">✏</button>
+        <button class="btn btn-del btn-sm" onclick="delClient('${c.id}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function fClients(){
+  const q=(document.getElementById('cli-s')?.value||'').toLowerCase();
+  const f=document.getElementById('cli-f')?.value||'';
+  const filtered=DB.clients.filter(c=>{
+    const mq=!q||c.name.toLowerCase().includes(q)||c.phone.includes(q);
+    const mf=!f||(f==='debt'?c.debt>0:c.type===f);
+    return mq&&mf;
+  });
+  document.getElementById('cli-tb').innerHTML=clientRows(filtered);
+  document.getElementById('cli-r').textContent=`${filtered.length} ta`;
+}
+
+function addClient(){
+  document.getElementById('mb').innerHTML=clientModal(null);openModal();
+}
+function editClient(id){
+  const c=DB.clients.find(x=>x.id===id);
+  document.getElementById('mb').innerHTML=clientModal(c);openModal();
+}
+function clientModal(c){
+  const isEdit=!!c;
+  return`
+  <div class="mtitle">${isEdit?'✏ Mijozni Tahrirlash':'👥 Yangi Mijoz'}</div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Nomi</label><input class="fi" id="cl-n" value="${isEdit?c.name:''}" placeholder="Kompaniya nomi"></div>
+    <div class="fg1"><label class="fl">Telefon</label><input class="fi" id="cl-ph" value="${isEdit?(c.phone||''):''}" placeholder="+998901234567"></div>
+  </div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Manzil</label><input class="fi" id="cl-addr" value="${isEdit?(c.address||''):''}" placeholder="Shahar, tuman"></div>
+    <div class="fg1"><label class="fl">Turi</label>
+      <select class="fsl" id="cl-type">
+        <option value="yangi" ${isEdit&&c.type==='yangi'?'selected':''}>🆕 Yangi</option>
+        <option value="doimiy" ${isEdit&&c.type==='doimiy'?'selected':''}>✅ Doimiy</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg">
+    <div class="fg1"><label class="fl">Qarz (UZS)</label><input class="fi" type="number" id="cl-debt" value="${isEdit?c.debt:0}"></div>
+    <div class="fg1"><label class="fl">Izoh</label><input class="fi" id="cl-note" value="${isEdit?(c.note||''):''}" placeholder="Ixtiyoriy izoh"></div>
+  </div>
+  <div class="mfoot"><button class="btn btn-s" onclick="closeModal()">Bekor</button><button class="btn btn-p" onclick="${isEdit?`saveClient('${c.id}')`:'saveClient()'}">Saqlash →</button></div>`;
+}
+function saveClient(id){
+  const n=document.getElementById('cl-n').value;
+  if(!n){showNotif('Nom kiritilmadi!','error');return;}
+  const data={name:n,phone:document.getElementById('cl-ph').value,address:document.getElementById('cl-addr').value,type:document.getElementById('cl-type').value,debt:parseInt(document.getElementById('cl-debt').value)||0,note:document.getElementById('cl-note').value};
+  if(id){Object.assign(DB.clients.find(x=>x.id===id),data);}
+  else{DB.clients.push({id:'C'+String(DB.clients.length+1).padStart(3,'0'),...data});}
+  saveDB();closeModal();navigate('clients');showNotif(id?'Yangilandi!':'Mijoz qo\'shildi!');
+}
+function delClient(id){
+  if(!confirm('Mijozni o\'chirishni tasdiqlaysizmi?'))return;
+  DB.clients=DB.clients.filter(c=>c.id!==id);
+  sbDelete('clients',id);
+  saveDB();navigate('clients');showNotif('Mijoz o\'chirildi!');
+}
+
+// MODAL
+function openModal(){document.getElementById('mo').classList.add('open');}
+function closeModal(e){if(!e||e.target===document.getElementById('mo'))document.getElementById('mo').classList.remove('open');}
+
+// NOTIF
+let _nt;
+function showNotif(msg,type=''){
+  const n=document.getElementById('notif'),ic=document.getElementById('notif-icon'),m=document.getElementById('notif-msg');
+  m.textContent=msg;n.className='notif'+(type?' '+type:'');ic.textContent=type==='error'?'✕':'✓';
+  n.style.display='flex';clearTimeout(_nt);_nt=setTimeout(()=>n.style.display='none',3000);
+}
+</script>
+</body>
+</html>
